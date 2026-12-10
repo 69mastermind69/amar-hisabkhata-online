@@ -2,7 +2,7 @@
 "use strict";
 
 /* ==========================================
-   AMAR HISABKHATA
+   MASTERMIND HISABPRO
    Cloudflare Pages Functions API
    Database: Cloudflare D1
 ========================================== */
@@ -111,7 +111,6 @@ function validTransaction(data, personIds = null) {
 function validOrigin(request) {
   const origin = request.headers.get("Origin");
 
-  // Browsers normally send Origin for these requests.
   if (!origin) return true;
 
   try {
@@ -128,7 +127,6 @@ function validOrigin(request) {
 
 function getCookie(request, name) {
   const cookieHeader = request.headers.get("Cookie") || "";
-
   const cookies = cookieHeader.split(";");
 
   for (const cookie of cookies) {
@@ -147,7 +145,6 @@ function getCookie(request, name) {
 
 function base64urlEncode(value) {
   const bytes = new TextEncoder().encode(value);
-
   let binary = "";
 
   for (const byte of bytes) {
@@ -171,6 +168,7 @@ function base64urlDecode(value) {
   );
 
   const binary = atob(padded);
+
   const bytes = Uint8Array.from(
     binary,
     character => character.charCodeAt(0)
@@ -220,7 +218,6 @@ async function createSessionToken(secret) {
   );
 
   const signatureBytes = new Uint8Array(signature);
-
   let binary = "";
 
   for (const byte of signatureBytes) {
@@ -244,7 +241,6 @@ async function verifySessionToken(token, secret) {
 
   try {
     const [payloadPart, signaturePart] = parts;
-
     const key = await getSigningKey(secret);
 
     const normalizedSignature = signaturePart
@@ -331,12 +327,10 @@ function constantTimeEqual(a, b) {
   }
 
   const encoder = new TextEncoder();
-
   const first = encoder.encode(a);
   const second = encoder.encode(b);
 
   let difference = first.length ^ second.length;
-
   const length = Math.max(first.length, second.length);
 
   for (let i = 0; i < length; i++) {
@@ -448,7 +442,7 @@ function adminLogout() {
 }
 
 /* ==========================================
-   ADD PERSON - PUBLIC
+   ADD PERSON - ADMIN ONLY
 ========================================== */
 
 async function addPerson(request, env) {
@@ -493,7 +487,7 @@ async function addPerson(request, env) {
 }
 
 /* ==========================================
-   ADD TRANSACTION - PUBLIC
+   ADD TRANSACTION - ADMIN ONLY
 ========================================== */
 
 async function addTransaction(request, env) {
@@ -617,7 +611,6 @@ async function removePerson(id, env) {
     return error("ব্যক্তিকে পাওয়া যায়নি।", 404);
   }
 
-  // Delete transactions and person in one D1 batch.
   await env.DB.batch([
     env.DB.prepare(`
       DELETE FROM transactions
@@ -826,7 +819,6 @@ async function importBackup(request, env) {
     );
   }
 
-  // D1 batch executes the replacement as a transaction.
   await env.DB.batch(statements);
 
   return json({
@@ -859,7 +851,6 @@ export async function onRequest(context) {
       });
     }
 
-    // Check origin for every request that changes data or session.
     if (
       ["POST", "PUT", "PATCH", "DELETE"].includes(method) &&
       !validOrigin(request)
@@ -896,7 +887,30 @@ export async function onRequest(context) {
       return adminLogout();
     }
 
-    /* ---------- PUBLIC CREATE ROUTES ---------- */
+    /* ---------- ADMIN PERMISSION CHECK ---------- */
+
+    const createRoute =
+      method === "POST" &&
+      ["/people", "/transactions"].includes(path);
+
+    const adminRequired =
+      path.startsWith("/admin/") ||
+      /^\/people\/[^/]+$/.test(path) ||
+      /^\/transactions\/[^/]+$/.test(path) ||
+      createRoute;
+
+    if (adminRequired) {
+      const authenticated = await isAdmin(request, env);
+
+      if (!authenticated) {
+        return error(
+          "এই কাজের জন্য Admin Login প্রয়োজন।",
+          401
+        );
+      }
+    }
+
+    /* ---------- ADMIN-ONLY CREATE ROUTES ---------- */
 
     if (
       method === "POST" &&
@@ -912,23 +926,7 @@ export async function onRequest(context) {
       return addTransaction(request, env);
     }
 
-    /* ---------- ADMIN-ONLY ROUTES ---------- */
-
-    const adminRequired =
-      path.startsWith("/admin/") ||
-      /^\/people\/[^/]+$/.test(path) ||
-      /^\/transactions\/[^/]+$/.test(path);
-
-    if (adminRequired) {
-      const authenticated = await isAdmin(request, env);
-
-      if (!authenticated) {
-        return error(
-          "এই কাজের জন্য Admin Login প্রয়োজন।",
-          401
-        );
-      }
-    }
+    /* ---------- ADMIN ROUTES ---------- */
 
     if (
       method === "DELETE" &&
