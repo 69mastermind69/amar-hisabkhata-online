@@ -1,0 +1,375 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142d4e">
+  <meta name="description" content="আমার হিসাবখাতা - অনলাইনে ব্যক্তিগত হিসাব সংরক্ষণ ও পরিচালনার অ্যাপ">
+  <meta name="robots" content="index,follow">
+  <title>আমার হিসাবখাতা | Premium Online</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="app-container">
+  <header class="main-header">
+    <div class="brand">
+      <div class="brand-icon">৳</div>
+      <div>
+        <h1>আমার হিসাবখাতা</h1>
+        <p>PREMIUM PERSONAL FINANCE</p>
+      </div>
+    </div>
+    <div class="header-tools">
+      <span class="header-date" id="todayDate"></span>
+      <select id="themeSelect" aria-label="ডিজাইন পরিবর্তন">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+        <option value="neon-blue">Neon Blue</option>
+        <option value="neon-pink">Neon Pink</option>
+        <option value="red">Red</option>
+        <option value="gothic">Gothic</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <section class="dashboard-hero">
+      <div class="hero-copy">
+        <span class="eyebrow">YOUR FINANCIAL OVERVIEW</span>
+        <h2>আপনার হিসাব, এক নজরে।</h2>
+        <p>প্রতিদিনের জমা, উত্তোলন ও ব্যক্তিভিত্তিক হিসাব সহজে পরিচালনা করুন।</p>
+      </div>
+      <div class="balance-card">
+        <div class="balance-top">
+          <span>সর্বমোট বর্তমান ব্যালেন্স</span>
+          <span class="balance-symbol">৳</span>
+        </div>
+        <h2 id="totalBalance">৳ ০</h2>
+        <p>সকল ব্যক্তির সম্মিলিত ব্যালেন্স</p>
+        <div class="balance-glow"></div>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card deposit-card">
+        <div class="stat-icon">↗</div>
+        <span>সর্বমোট জমা</span>
+        <h3 id="totalDeposit">৳ ০</h3>
+        <small>সকল ব্যক্তির মোট জমা</small>
+      </article>
+      <article class="stat-card withdraw-card">
+        <div class="stat-icon">↙</div>
+        <span>সর্বমোট উত্তোলন</span>
+        <h3 id="totalWithdraw">৳ ০</h3>
+        <small>সকল ব্যক্তির মোট উত্তোলন</small>
+      </article>
+      <article class="stat-card people-stat">
+        <div class="stat-icon">♙</div>
+        <span>মোট ব্যক্তি</span>
+        <h3 id="totalPeople">০</h3>
+        <small>সংরক্ষিত ব্যক্তির সংখ্যা</small>
+      </article>
+      <article class="stat-card transaction-stat">
+        <div class="stat-icon">▤</div>
+        <span>মোট লেনদেন</span>
+        <h3 id="totalTransactions">০</h3>
+        <small>সর্বমোট রেকর্ড</small>
+      </article>
+    </section>
+
+    <nav class="main-nav" aria-label="প্রধান মেনু">
+      <button class="nav-btn active" data-page="dashboard">⌂ ড্যাশবোর্ড</button>
+      <button class="nav-btn" data-page="people">♙ ব্যক্তির হিসাব</button>
+      <button class="nav-btn" data-page="transactions">▤ লেনদেন</button>
+      <button class="nav-btn" data-page="backup">⬡ ব্যাকআপ</button>
+      <button class="nav-btn" data-page="admin">♜ Admin Panel</button>
+    </nav>
+
+    <section id="dashboardPage" class="page active">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">DASHBOARD</span>
+          <h2>ড্যাশবোর্ড</h2>
+          <p>আপনার সম্পূর্ণ হিসাব এক জায়গায়</p>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button id="addPersonBtn" class="action-btn">＋ নতুন ব্যক্তি যোগ</button>
+        <button id="addTransactionBtn" class="action-btn secondary-action">＋ নতুন লেনদেন</button>
+      </div>
+
+      <div class="content-grid">
+        <div class="panel form-panel">
+          <div class="panel-heading">
+            <div class="panel-icon">♙</div>
+            <div>
+              <h3>নতুন ব্যক্তি</h3>
+              <p>নতুন হিসাবের জন্য ব্যক্তি যোগ করুন</p>
+            </div>
+          </div>
+          <form id="personForm">
+            <label for="personNameInput">ব্যক্তির নাম</label>
+            <input type="text" id="personNameInput" placeholder="ব্যক্তির নাম লিখুন" maxlength="80" required>
+            <button type="submit" class="submit-btn">ব্যক্তি সংরক্ষণ করুন</button>
+          </form>
+        </div>
+
+        <div class="panel form-panel">
+          <div class="panel-heading">
+            <div class="panel-icon">৳</div>
+            <div>
+              <h3>নতুন লেনদেন</h3>
+              <p>জমা অথবা উত্তোলন যোগ করুন</p>
+            </div>
+          </div>
+          <form id="transactionForm">
+            <label for="transactionPerson">ব্যক্তি নির্বাচন</label>
+            <select id="transactionPerson" required>
+              <option value="">প্রথমে ব্যক্তি যোগ করুন</option>
+            </select>
+
+            <label for="transactionType">লেনদেনের ধরন</label>
+            <select id="transactionType" required>
+              <option value="deposit">জমা</option>
+              <option value="withdraw">উত্তোলন</option>
+            </select>
+
+            <label for="transactionAmount">টাকার পরিমাণ</label>
+            <input type="number" id="transactionAmount" min="0.01" step="0.01" placeholder="যেমন: ১০০০" required>
+
+            <label for="transactionDate">তারিখ</label>
+            <input type="date" id="transactionDate" required>
+
+            <label for="transactionNote">বিবরণ (ঐচ্ছিক)</label>
+            <input type="text" id="transactionNote" maxlength="200" placeholder="লেনদেনের বিবরণ">
+
+            <button type="submit" class="submit-btn">লেনদেন সংরক্ষণ করুন</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">LATEST ACTIVITY</span>
+            <h3>সাম্প্রতিক লেনদেন</h3>
+          </div>
+          <button class="text-action" data-page="transactions">সব দেখুন →</button>
+        </div>
+        <div id="recentTransactions" class="record-list">
+          <p class="empty-message">এখনো কোনো লেনদেন নেই।</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">PEOPLE</span>
+            <h3>ব্যক্তিভিত্তিক হিসাব</h3>
+            <p>প্রত্যেক ব্যক্তির আলাদা হিসাব দেখতে নাম নির্বাচন করুন</p>
+          </div>
+          <button class="text-action" data-page="people">সব ব্যক্তি →</button>
+        </div>
+        <div id="recentPeople" class="people-overview">
+          <p class="empty-message">এখনো কোনো ব্যক্তি যোগ করা হয়নি।</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="peoplePage" class="page hidden">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">ACCOUNT DIRECTORY</span>
+          <h2>ব্যক্তির হিসাব</h2>
+          <p>প্রত্যেক ব্যক্তির আলাদা জমা, উত্তোলন ও ব্যালেন্স</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input type="search" id="peopleSearch" placeholder="নাম দিয়ে খুঁজুন">
+        <button id="peopleAddBtn">＋ নতুন ব্যক্তি</button>
+      </div>
+      <div id="peopleList" class="people-grid">
+        <p class="empty-message">কোনো ব্যক্তি পাওয়া যায়নি।</p>
+      </div>
+    </section>
+
+    <section id="personDetailsPage" class="page hidden">
+      <button id="backToPeople" class="back-btn">← ব্যক্তিদের তালিকায় ফিরে যান</button>
+      <div id="personDetails" class="panel person-detail-panel">
+        <p class="empty-message">ব্যক্তির হিসাব নির্বাচন করুন।</p>
+      </div>
+    </section>
+
+    <section id="transactionsPage" class="page hidden">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">TRANSACTION HISTORY</span>
+          <h2>সকল লেনদেন</h2>
+          <p>জমা ও উত্তোলনের সম্পূর্ণ ইতিহাস</p>
+        </div>
+      </div>
+      <div class="filter-area">
+        <input type="search" id="transactionSearch" placeholder="নাম বা বিবরণ দিয়ে খুঁজুন">
+        <select id="transactionFilter">
+          <option value="all">সকল লেনদেন</option>
+          <option value="deposit">শুধু জমা</option>
+          <option value="withdraw">শুধু উত্তোলন</option>
+        </select>
+      </div>
+      <div id="transactionList" class="record-list">
+        <p class="empty-message">এখনো কোনো লেনদেন নেই।</p>
+      </div>
+    </section>
+
+    <section id="backupPage" class="page hidden">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">DATA & SECURITY</span>
+          <h2>ডেটা ও ব্যাকআপ</h2>
+          <p>আপনার হিসাব নিরাপদে সংরক্ষণ করুন</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <div class="panel-icon">⬇</div>
+          <div>
+            <h3>JSON ব্যাকআপ</h3>
+            <p>সকল ব্যক্তি ও লেনদেন একটি ফাইলে রাখুন</p>
+          </div>
+        </div>
+        <div class="backup-actions">
+          <button id="exportBackupBtn">⬇ ব্যাকআপ ডাউনলোড</button>
+          <button id="importBackupBtn" class="secondary-action admin-only" hidden>⬆ ব্যাকআপ ইমপোর্ট (Admin)</button>
+        </div>
+        <input type="file" id="backupFile" accept=".json,application/json" hidden>
+        <p class="admin-note">Backup Restore শুধুমাত্র Admin Panel থেকে প্রবেশের পর করা যাবে।</p>
+      </div>
+
+      <div class="panel">
+        <h3>CSV রিপোর্ট</h3>
+        <p>Excel অথবা Google Sheets-এ হিসাব খোলার জন্য</p>
+        <button id="exportCSVBtn">CSV রিপোর্ট ডাউনলোড</button>
+      </div>
+
+      <div class="panel danger-panel admin-only" hidden>
+        <h3>ডেটা ম্যানেজমেন্ট</h3>
+        <p>ডেটা মুছে ফেলার আগে অবশ্যই JSON ব্যাকআপ রাখবেন।</p>
+        <button id="clearDataBtn">সব ডেটা মুছে ফেলুন</button>
+      </div>
+    </section>
+
+    <section id="adminPage" class="page hidden">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">SECURITY & CONTROL</span>
+          <h2>Admin Panel</h2>
+          <p>শুধুমাত্র অনুমোদিত প্রশাসক সম্পাদনা ও মুছে ফেলার কাজ করতে পারবেন।</p>
+        </div>
+      </div>
+
+      <div id="adminLoginPanel" class="panel admin-panel">
+        <div class="panel-heading">
+          <div class="panel-icon">♜</div>
+          <div>
+            <h3>Admin Access</h3>
+            <p>প্রবেশ করতে গোপন Admin code দিন</p>
+          </div>
+        </div>
+        <form id="adminLoginForm">
+          <label for="adminCodeInput">Admin Code</label>
+          <input type="password" id="adminCodeInput" autocomplete="current-password" maxlength="256" placeholder="Admin code লিখুন" required>
+          <button type="submit" class="submit-btn">Admin Panel-এ প্রবেশ</button>
+        </form>
+        <p class="admin-note">কোডটি ওয়েবসাইটের কোডে রাখা হয় না; Cloudflare server-side secret দিয়ে যাচাই করা হয়।</p>
+      </div>
+
+      <div id="adminActivePanel" class="panel admin-panel" hidden>
+        <div class="panel-heading">
+          <div class="panel-icon">✓</div>
+          <div>
+            <h3>Admin access সক্রিয়</h3>
+            <p id="adminStatusText">Admin access চালু আছে।</p>
+          </div>
+        </div>
+        <p>এখন ব্যক্তি ও লেনদেন Edit/Delete, Backup Restore এবং সব ডেটা মুছে ফেলার অনুমতি সক্রিয়।</p>
+        <p class="admin-note">নিরাপত্তার জন্য ৩০ মিনিট পর Admin access স্বয়ংক্রিয়ভাবে শেষ হবে।</p>
+        <button id="adminLogoutBtn" class="secondary-action">Admin থেকে Logout</button>
+      </div>
+
+      <div class="panel">
+        <h3>Public access</h3>
+        <p>সাধারণ দর্শক হিসাব দেখতে এবং নতুন ব্যক্তি ও লেনদেন যোগ করতে পারবেন। Edit/Delete ও ডেটা Restore-এর জন্য Admin code প্রয়োজন।</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="main-footer">
+    <div class="brand-icon">৳</div>
+    <h3>আমার হিসাবখাতা</h3>
+    <p>আপনার হিসাব, আপনার নিয়ন্ত্রণে।</p>
+    <small>PREMIUM ONLINE ACCOUNTING</small>
+  </footer>
+</div>
+
+<script src="./app.js" defer></script>
+
+<script>
+(() => {
+  const selector = document.getElementById("themeSelect");
+  if (!selector) return;
+
+  const allowedThemes = [
+    "dark",
+    "light",
+    "neon-blue",
+    "neon-pink",
+    "red",
+    "gothic"
+  ];
+
+  let savedTheme = "dark";
+
+  try {
+    const storedTheme = localStorage.getItem("amarHisabTheme");
+    if (allowedThemes.includes(storedTheme)) {
+      savedTheme = storedTheme;
+    }
+  } catch (error) {
+    console.warn("Theme preference unavailable:", error);
+  }
+
+  function applyTheme(theme) {
+    if (!allowedThemes.includes(theme)) return;
+
+    document.documentElement.dataset.theme = theme;
+    selector.value = theme;
+
+    try {
+      localStorage.setItem("amarHisabTheme", theme);
+    } catch (error) {
+      console.warn("Could not save theme preference:", error);
+    }
+  }
+
+  selector.addEventListener("change", () => {
+    applyTheme(selector.value);
+  });
+
+  applyTheme(savedTheme);
+})();
+</script>
+
+<footer class="developer-footer">
+  <div class="footer-line"></div>
+  <p class="footer-label">Developed by</p>
+  <h2>MASTERMIND</h2>
+  <p class="footer-signature">Do_x_Die</p>
+  <span class="footer-edition">PREMIUM EDITION</span>
+  <div class="footer-line"></div>
+</footer>
+
+</body>
+</html>
