@@ -11,6 +11,8 @@ let transactions = [];
 let currentPersonId = null;
 let isAdmin = false;
 let isLoading = false;
+let adminStatusChecked = false;
+let writeInProgress = false;
 
 const API_BASE = "/api";
 
@@ -71,6 +73,25 @@ function button(text, className, callback) {
 }
 
 /* ==========================================
+   ADMIN PERMISSION GUARD
+========================================== */
+
+function requireAdmin() {
+  if (!adminStatusChecked) {
+    message("Admin Login যাচাই হচ্ছে। একটু পরে চেষ্টা করুন।");
+    return false;
+  }
+
+  if (!isAdmin) {
+    message("এই কাজের জন্য Admin Login প্রয়োজন।");
+    updateAdminUI();
+    return false;
+  }
+
+  return true;
+}
+
+/* ==========================================
    API HELPER
 ========================================== */
 
@@ -110,6 +131,7 @@ async function apiRequest(path, options = {}) {
   if (!response.ok) {
     if (response.status === 401) {
       isAdmin = false;
+      adminStatusChecked = true;
       updateAdminUI();
     }
 
@@ -121,6 +143,29 @@ async function apiRequest(path, options = {}) {
   }
 
   return result;
+}
+
+/* ==========================================
+   ADMIN WRITE REQUEST
+========================================== */
+
+async function adminWriteRequest(path, options = {}) {
+  if (!requireAdmin()) {
+    throw new Error("Admin Login প্রয়োজন।");
+  }
+
+  if (writeInProgress) {
+    throw new Error("আগের কাজটি সম্পন্ন হওয়ার অপেক্ষা করুন।");
+  }
+
+  writeInProgress = true;
+
+  try {
+    // Server-side API authorization is still mandatory.
+    return await apiRequest(path, options);
+  } finally {
+    writeInProgress = false;
+  }
 }
 
 /* ==========================================
@@ -373,6 +418,10 @@ function updateAdminUI() {
 ========================================== */
 
 async function refreshAdminStatus() {
+  adminStatusChecked = false;
+  isAdmin = false;
+  updateAdminUI();
+
   try {
     const result = await apiRequest("/admin/status");
 
@@ -382,9 +431,10 @@ async function refreshAdminStatus() {
   } catch (error) {
     console.warn("Admin status check:", error.message);
     isAdmin = false;
+  } finally {
+    adminStatusChecked = true;
+    updateAdminUI();
   }
-
-  updateAdminUI();
 }
 
 /* ==========================================
@@ -438,6 +488,8 @@ async function adminLogin(event) {
 ========================================== */
 
 async function adminLogout() {
+  if (!requireAdmin()) return;
+
   if (!confirm("Admin Panel থেকে Logout করবেন?")) return;
 
   try {
@@ -447,6 +499,7 @@ async function adminLogout() {
     });
 
     isAdmin = false;
+    adminStatusChecked = true;
     updateAdminUI();
 
     message("Admin Logout সফল হয়েছে।");
@@ -491,13 +544,17 @@ function refreshPersonOptions() {
 }
 
 /* ==========================================
-   ADD PERSON
+   ADD PERSON - ADMIN ONLY
 ========================================== */
 
 async function addPerson(event) {
   event.preventDefault();
 
+  if (!requireAdmin()) return;
+
   const input = $("personNameInput");
+  if (!input) return;
+
   const name = input.value.trim();
 
   if (!name) {
@@ -520,7 +577,7 @@ async function addPerson(event) {
   }
 
   try {
-    await apiRequest("/people", {
+    await adminWriteRequest("/people", {
       method: "POST",
       body: { name }
     });
@@ -542,10 +599,7 @@ async function addPerson(event) {
 ========================================== */
 
 async function editPerson(id) {
-  if (!isAdmin) {
-    message("এই কাজের জন্য Admin অনুমতি প্রয়োজন।");
-    return;
-  }
+  if (!requireAdmin()) return;
 
   const person = getPerson(id);
   if (!person) return;
@@ -571,7 +625,7 @@ async function editPerson(id) {
   }
 
   try {
-    await apiRequest(`/people/${encodeURIComponent(id)}`, {
+    await adminWriteRequest(`/people/${encodeURIComponent(id)}`, {
       method: "PUT",
       body: { name }
     });
@@ -591,10 +645,7 @@ async function editPerson(id) {
 ========================================== */
 
 async function deletePerson(id) {
-  if (!isAdmin) {
-    message("এই কাজের জন্য Admin অনুমতি প্রয়োজন।");
-    return;
-  }
+  if (!requireAdmin()) return;
 
   const person = getPerson(id);
   if (!person) return;
@@ -609,7 +660,7 @@ async function deletePerson(id) {
   if (!confirm("এই কাজ ফেরত নেওয়া যাবে না। নিশ্চিত?")) return;
 
   try {
-    await apiRequest(`/people/${encodeURIComponent(id)}`, {
+    await adminWriteRequest(`/people/${encodeURIComponent(id)}`, {
       method: "DELETE"
     });
 
@@ -629,11 +680,13 @@ async function deletePerson(id) {
 }
 
 /* ==========================================
-   ADD TRANSACTION
+   ADD TRANSACTION - ADMIN ONLY
 ========================================== */
 
 async function addTransaction(event) {
   event.preventDefault();
+
+  if (!requireAdmin()) return;
 
   const personId = Number($("transactionPerson").value);
   const type = $("transactionType").value;
@@ -667,7 +720,7 @@ async function addTransaction(event) {
   }
 
   try {
-    await apiRequest("/transactions", {
+    await adminWriteRequest("/transactions", {
       method: "POST",
       body: {
         personId,
@@ -1065,15 +1118,17 @@ function renderPersonDetails() {
 
   const actions = element("div", "person-actions");
 
-  actions.appendChild(button(
-    "নতুন লেনদেন",
-    "",
-    () => {
-      showPage("dashboard");
-      $("transactionPerson").value = String(person.id);
-      $("transactionAmount").focus();
-    }
-  ));
+  if (isAdmin) {
+    actions.appendChild(button(
+      "নতুন লেনদেন",
+      "",
+      () => {
+        showPage("dashboard");
+        $("transactionPerson").value = String(person.id);
+        $("transactionAmount").focus();
+      }
+    ));
+  }
 
   if (isAdmin) {
     actions.appendChild(button(
@@ -1108,10 +1163,7 @@ function renderPersonDetails() {
 ========================================== */
 
 async function editTransaction(id) {
-  if (!isAdmin) {
-    message("এই কাজের জন্য Admin অনুমতি প্রয়োজন।");
-    return;
-  }
+  if (!requireAdmin()) return;
 
   const t = transactions.find(
     item => Number(item.id) === Number(id)
@@ -1146,7 +1198,7 @@ async function editTransaction(id) {
   }
 
   try {
-    await apiRequest(
+    await adminWriteRequest(
       `/transactions/${encodeURIComponent(id)}`,
       {
         method: "PUT",
@@ -1169,15 +1221,12 @@ async function editTransaction(id) {
 ========================================== */
 
 async function deleteTransaction(id) {
-  if (!isAdmin) {
-    message("এই কাজের জন্য Admin অনুমতি প্রয়োজন।");
-    return;
-  }
+  if (!requireAdmin()) return;
 
   if (!confirm("এই লেনদেনটি মুছে ফেলতে চান?")) return;
 
   try {
-    await apiRequest(
+    await adminWriteRequest(
       `/transactions/${encodeURIComponent(id)}`,
       { method: "DELETE" }
     );
@@ -1292,10 +1341,7 @@ function validateBackup(backup) {
 ========================================== */
 
 async function importBackup(file) {
-  if (!isAdmin) {
-    message("Backup Import করতে Admin অনুমতি প্রয়োজন।");
-    return;
-  }
+  if (!requireAdmin()) return;
 
   if (!file) return;
 
@@ -1309,7 +1355,7 @@ async function importBackup(file) {
       "আগে বর্তমান হিসাবের JSON Backup ডাউনলোড করে রাখুন।"
     )) return;
 
-    await apiRequest("/admin/backup/import", {
+    await adminWriteRequest("/admin/backup/import", {
       method: "POST",
       body: {
         people: backup.people,
@@ -1371,10 +1417,7 @@ function exportCSV() {
 ========================================== */
 
 async function clearData() {
-  if (!isAdmin) {
-    message("সব ডেটা মুছতে Admin অনুমতি প্রয়োজন।");
-    return;
-  }
+  if (!requireAdmin()) return;
 
   if (!confirm("সব হিসাব মুছে ফেলতে চান?")) return;
 
@@ -1384,7 +1427,7 @@ async function clearData() {
   )) return;
 
   try {
-    await apiRequest("/admin/data", {
+    await adminWriteRequest("/admin/data", {
       method: "DELETE"
     });
 
@@ -1430,16 +1473,22 @@ function setupEvents() {
   );
 
   $("addPersonBtn")?.addEventListener("click", () => {
+    if (!requireAdmin()) return;
+
     showPage("dashboard");
     $("personNameInput")?.focus();
   });
 
   $("peopleAddBtn")?.addEventListener("click", () => {
+    if (!requireAdmin()) return;
+
     showPage("dashboard");
     $("personNameInput")?.focus();
   });
 
   $("addTransactionBtn")?.addEventListener("click", () => {
+    if (!requireAdmin()) return;
+
     showPage("dashboard");
     $("transactionAmount")?.focus();
   });
@@ -1467,10 +1516,7 @@ function setupEvents() {
   );
 
   $("importBackupBtn")?.addEventListener("click", () => {
-    if (!isAdmin) {
-      message("Backup Import করতে Admin অনুমতি প্রয়োজন।");
-      return;
-    }
+    if (!requireAdmin()) return;
 
     $("backupFile")?.click();
   });
@@ -1501,8 +1547,12 @@ async function startApp() {
   }
 
   setupEvents();
-  updateAdminUI();
 
+  // Start in locked state until server verifies admin session.
+  isAdmin = false;
+  adminStatusChecked = false;
+
+  updateAdminUI();
   showPage("dashboard");
 
   try {
