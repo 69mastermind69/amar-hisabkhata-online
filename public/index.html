@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <meta name="theme-color" content="#142d4e">
-  <meta name="description" content="MasterMind HisabPro - অনলাইনে হিসাব সংরক্ষণ, পরিচালনা ও রিপোর্ট তৈরি করার অ্যাপ">
+  <meta name="description" content="MasterMind HisabPro - অনলাইনে ব্যক্তিভিত্তিক হিসাব, জমা, উত্তোলন ও লেনদেন পরিচালনার অ্যাপ।">
   <meta name="robots" content="index,follow">
 
   <title>MasterMind HisabPro | Premium Online</title>
@@ -24,7 +24,6 @@
 
   <!-- HEADER -->
   <header class="main-header">
-
     <div class="brand">
       <div class="brand-icon">৳</div>
 
@@ -35,51 +34,51 @@
     </div>
 
     <div class="header-tools">
-
       <span class="header-date" id="todayDate"></span>
 
       <select id="themeSelect" aria-label="ডিজাইন পরিবর্তন">
+
         <optgroup label="Classic Themes">
-          <option value="dark">Dark Premium</option>
-          <option value="light">Light Premium</option>
-          <option value="auto">Auto Mode</option>
-          <option value="midnight">Midnight</option>
-          <option value="ocean">Ocean Blue</option>
+          <option value="dark">01 · Dark</option>
+          <option value="light">02 · Light</option>
+          <option value="midnight">03 · Midnight</option>
+          <option value="graphite">04 · Graphite</option>
+          <option value="slate">05 · Slate</option>
         </optgroup>
 
         <optgroup label="Neon Themes">
-          <option value="neon-blue">Neon Blue</option>
-          <option value="neon-pink">Neon Pink</option>
-          <option value="neon-green">Neon Green</option>
-          <option value="neon-purple">Neon Purple</option>
-          <option value="neon-orange">Neon Orange</option>
+          <option value="neon-blue">06 · Neon Blue</option>
+          <option value="neon-pink">07 · Neon Pink</option>
+          <option value="cyber-purple">08 · Cyber Purple</option>
+          <option value="cyber-yellow">09 · Cyber Yellow</option>
+          <option value="ice">10 · Ice Glow</option>
         </optgroup>
 
-        <optgroup label="Gradient Themes">
-          <option value="aurora">Aurora</option>
-          <option value="sunset">Sunset</option>
-          <option value="cosmic">Cosmic</option>
-          <option value="galaxy">Galaxy</option>
-          <option value="royal">Royal Purple</option>
+        <optgroup label="Color Themes">
+          <option value="ocean">11 · Ocean</option>
+          <option value="aurora">12 · Aurora</option>
+          <option value="emerald">13 · Emerald</option>
+          <option value="mint">14 · Mint</option>
+          <option value="forest">15 · Forest</option>
         </optgroup>
 
         <optgroup label="Premium Themes">
-          <option value="red">Ruby Red</option>
-          <option value="gothic">Gothic</option>
-          <option value="emerald">Emerald</option>
-          <option value="gold">Golden Luxury</option>
-          <option value="silver">Silver</option>
+          <option value="sunset">16 · Sunset</option>
+          <option value="orange">17 · Orange</option>
+          <option value="crimson">18 · Crimson</option>
+          <option value="rose">19 · Rose</option>
+          <option value="ruby">20 · Ruby</option>
         </optgroup>
 
-        <optgroup label="Modern Themes">
-          <option value="cyberpunk">Cyberpunk</option>
-          <option value="matrix">Matrix</option>
-          <option value="coffee">Coffee</option>
-          <option value="rose">Rose</option>
-          <option value="minimal">Minimal</option>
+        <optgroup label="Special Themes">
+          <option value="gold">21 · Gold</option>
+          <option value="gothic">22 · Gothic</option>
+          <option value="lavender">23 · Lavender</option>
+          <option value="coffee">24 · Coffee</option>
+          <option value="royal">25 · Royal</option>
         </optgroup>
+
       </select>
-
     </div>
   </header>
 
@@ -90,7 +89,6 @@
     <section class="dashboard-hero">
 
       <div class="hero-copy">
-
         <span class="eyebrow">YOUR FINANCIAL OVERVIEW</span>
 
         <h2>আপনার হিসাব, এক নজরে।</h2>
@@ -99,14 +97,7 @@
           প্রতিদিনের জমা, উত্তোলন ও ব্যক্তিভিত্তিক হিসাব
           সহজে পরিচালনা করুন।
         </p>
-
-        <div class="hero-status">
-          <span class="online-status">Online System</span>
-          <span class="hero-version">Premium Edition</span>
-        </div>
-
       </div>
-
 
       <div class="balance-card">
 
@@ -175,10 +166,6 @@
         ▤ লেনদেন
       </button>
 
-      <button class="nav-btn" data-page="reports">
-        ▥ রিপোর্ট
-      </button>
-
       <button class="nav-btn" data-page="backup">
         ⬡ ব্যাকআপ
       </button>
@@ -219,15 +206,18 @@
       <!-- FORMS -->
       <div class="content-grid">
 
+        <!-- PERSON FORM -->
         <div class="panel form-panel">
 
           <div class="panel-heading">
+
             <div class="panel-icon">♙</div>
 
             <div>
               <h3>নতুন ব্যক্তি</h3>
               <p>নতুন হিসাবের জন্য ব্যক্তি যোগ করুন</p>
             </div>
+
           </div>
 
           <form id="personForm">
@@ -251,15 +241,18 @@
         </div>
 
 
+        <!-- TRANSACTION FORM -->
         <div class="panel form-panel">
 
           <div class="panel-heading">
+
             <div class="panel-icon">৳</div>
 
             <div>
               <h3>নতুন লেনদেন</h3>
               <p>জমা অথবা উত্তোলন যোগ করুন</p>
             </div>
+
           </div>
 
           <form id="transactionForm">
@@ -309,6 +302,7 @@
               placeholder="লেনদেনের বিবরণ"
             >
 
+
             <button type="submit" class="submit-btn">
               লেনদেন সংরক্ষণ করুন
             </button>
@@ -316,50 +310,6 @@
           </form>
 
         </div>
-
-      </div>
-
-
-      <!-- MONTHLY CHART -->
-      <div class="panel chart-panel">
-
-        <div class="panel-heading">
-
-          <div>
-            <span class="eyebrow">FINANCIAL ANALYTICS</span>
-            <h3>মাসিক হিসাবের চার্ট</h3>
-            <p>মাসভিত্তিক জমা ও উত্তোলনের তুলনা</p>
-          </div>
-
-          <span class="chart-badge">Monthly Overview</span>
-
-        </div>
-
-        <div class="chart-summary">
-
-          <div>
-            <span>এই মাসে জমা</span>
-            <strong id="chartMonthlyDeposit">৳ ০</strong>
-          </div>
-
-          <div>
-            <span>এই মাসে উত্তোলন</span>
-            <strong id="chartMonthlyWithdraw">৳ ০</strong>
-          </div>
-
-        </div>
-
-        <div class="chart-container">
-          <canvas
-            id="monthlyChart"
-            role="img"
-            aria-label="মাসিক জমা ও উত্তোলনের চার্ট"
-          ></canvas>
-        </div>
-
-        <p class="chart-note" id="chartStatus">
-          চার্ট দেখতে লেনদেনের তথ্য প্রয়োজন।
-        </p>
 
       </div>
 
@@ -405,7 +355,9 @@
         </div>
 
         <div id="recentPeople" class="people-overview">
-          <p class="empty-message">এখনো কোনো ব্যক্তি যোগ করা হয়নি।</p>
+          <p class="empty-message">
+            এখনো কোনো ব্যক্তি যোগ করা হয়নি।
+          </p>
         </div>
 
       </div>
@@ -455,11 +407,9 @@
       </button>
 
       <div id="personDetails" class="panel person-detail-panel">
-
         <p class="empty-message">
           ব্যক্তির হিসাব নির্বাচন করুন।
         </p>
-
       </div>
 
     </section>
@@ -479,242 +429,25 @@
       </div>
 
 
-      <!-- ADVANCED FILTERS -->
-      <div class="panel filter-panel">
+      <div class="filter-area">
 
-        <div class="panel-heading">
-          <div>
-            <h3>Advanced Search & Filter</h3>
-            <p>নাম, বিবরণ, ধরন ও তারিখ অনুযায়ী খুঁজুন</p>
-          </div>
-        </div>
+        <input
+          type="search"
+          id="transactionSearch"
+          placeholder="নাম বা বিবরণ দিয়ে খুঁজুন"
+        >
 
-        <div class="filter-area">
-
-          <input
-            type="search"
-            id="transactionSearch"
-            placeholder="নাম বা বিবরণ দিয়ে খুঁজুন"
-          >
-
-          <select id="transactionFilter">
-            <option value="all">সকল লেনদেন</option>
-            <option value="deposit">শুধু জমা</option>
-            <option value="withdraw">শুধু উত্তোলন</option>
-          </select>
-
-          <select id="transactionDatePreset">
-            <option value="all">সব তারিখ</option>
-            <option value="today">আজ</option>
-            <option value="week">এই সপ্তাহ</option>
-            <option value="month">এই মাস</option>
-            <option value="year">এই বছর</option>
-            <option value="custom">নিজস্ব তারিখ</option>
-          </select>
-
-        </div>
-
-        <div class="date-range-filter" id="transactionDateRange">
-
-          <div>
-            <label for="transactionStartDate">শুরুর তারিখ</label>
-
-            <input
-              type="date"
-              id="transactionStartDate"
-            >
-          </div>
-
-          <div>
-            <label for="transactionEndDate">শেষ তারিখ</label>
-
-            <input
-              type="date"
-              id="transactionEndDate"
-            >
-          </div>
-
-          <button type="button" id="resetTransactionFilters">
-            Filter Reset
-          </button>
-
-        </div>
+        <select id="transactionFilter">
+          <option value="all">সকল লেনদেন</option>
+          <option value="deposit">শুধু জমা</option>
+          <option value="withdraw">শুধু উত্তোলন</option>
+        </select>
 
       </div>
 
-
-      <div class="transaction-result-heading">
-        <span>লেনদেনের ফলাফল</span>
-        <strong id="transactionResultCount">০টি রেকর্ড</strong>
-      </div>
 
       <div id="transactionList" class="record-list">
-
-        <p class="empty-message">
-          এখনো কোনো লেনদেন নেই।
-        </p>
-
-      </div>
-
-    </section>
-
-
-    <!-- REPORTS PAGE -->
-    <section id="reportsPage" class="page hidden">
-
-      <div class="section-heading">
-
-        <div>
-          <span class="eyebrow">REPORT CENTER</span>
-          <h2>হিসাব ও রিপোর্ট</h2>
-          <p>নির্দিষ্ট সময়ের জমা, উত্তোলন ও ব্যালেন্সের রিপোর্ট</p>
-        </div>
-
-      </div>
-
-
-      <!-- REPORT DATE FILTER -->
-      <div class="panel report-filter-panel">
-
-        <div class="panel-heading">
-
-          <div>
-            <h3>রিপোর্টের সময় নির্বাচন</h3>
-            <p>যে সময়ের হিসাব দেখতে চান সেটি নির্বাচন করুন</p>
-          </div>
-
-        </div>
-
-        <div class="report-date-controls">
-
-          <div>
-            <label for="reportStartDate">শুরুর তারিখ</label>
-
-            <input
-              type="date"
-              id="reportStartDate"
-            >
-          </div>
-
-          <div>
-            <label for="reportEndDate">শেষ তারিখ</label>
-
-            <input
-              type="date"
-              id="reportEndDate"
-            >
-          </div>
-
-          <button type="button" id="generateReportBtn">
-            রিপোর্ট তৈরি করুন
-          </button>
-
-        </div>
-
-      </div>
-
-
-      <!-- REPORT SUMMARY -->
-      <div class="report-summary-grid">
-
-        <article class="report-stat deposit-card">
-          <span>মোট জমা</span>
-          <strong id="reportTotalDeposit">৳ ০</strong>
-        </article>
-
-        <article class="report-stat withdraw-card">
-          <span>মোট উত্তোলন</span>
-          <strong id="reportTotalWithdraw">৳ ০</strong>
-        </article>
-
-        <article class="report-stat">
-          <span>নিট ব্যালেন্স</span>
-          <strong id="reportNetBalance">৳ ০</strong>
-        </article>
-
-        <article class="report-stat">
-          <span>মোট লেনদেন</span>
-          <strong id="reportTransactionCount">০</strong>
-        </article>
-
-      </div>
-
-
-      <!-- REPORT ACTIONS -->
-      <div class="panel report-actions-panel">
-
-        <div class="panel-heading">
-
-          <div>
-            <h3>রিপোর্ট Export ও Print</h3>
-            <p>রিপোর্ট সংরক্ষণ বা প্রিন্ট করুন</p>
-          </div>
-
-        </div>
-
-        <div class="report-actions">
-
-          <button type="button" id="printReportBtn">
-            ⎙ রিপোর্ট প্রিন্ট
-          </button>
-
-          <button type="button" id="downloadReportPDFBtn">
-            ↓ PDF হিসেবে সংরক্ষণ
-          </button>
-
-          <button type="button" id="exportReportCSVBtn">
-            ↓ CSV রিপোর্ট
-          </button>
-
-        </div>
-
-        <p class="admin-note">
-          PDF সংরক্ষণের জন্য Print উইন্ডোতে Save as PDF নির্বাচন করুন।
-        </p>
-
-      </div>
-
-
-      <!-- REPORT TABLE -->
-      <div class="panel report-table-panel">
-
-        <div class="panel-heading">
-
-          <div>
-            <span class="eyebrow">REPORT DETAILS</span>
-            <h3>বিস্তারিত লেনদেন</h3>
-          </div>
-
-        </div>
-
-        <div class="table-responsive">
-
-          <table id="reportTable">
-
-            <thead>
-              <tr>
-                <th>তারিখ</th>
-                <th>ব্যক্তি</th>
-                <th>ধরন</th>
-                <th>টাকার পরিমাণ</th>
-                <th>বিবরণ</th>
-              </tr>
-            </thead>
-
-            <tbody id="reportTableBody">
-
-              <tr>
-                <td colspan="5">
-                  রিপোর্ট তৈরি করুন।
-                </td>
-              </tr>
-
-            </tbody>
-
-          </table>
-
-        </div>
-
+        <p class="empty-message">এখনো কোনো লেনদেন নেই।</p>
       </div>
 
     </section>
@@ -728,7 +461,7 @@
         <div>
           <span class="eyebrow">DATA & SECURITY</span>
           <h2>ডেটা ও ব্যাকআপ</h2>
-          <p>আপনার হিসাব নিরাপদে সংরক্ষণ করুন</p>
+          <p>আপনার হিসাব সংরক্ষণ ও রিপোর্ট ডাউনলোড করুন</p>
         </div>
 
       </div>
@@ -747,6 +480,7 @@
 
         </div>
 
+
         <div class="backup-actions">
 
           <button id="exportBackupBtn">
@@ -762,6 +496,7 @@
           </button>
 
         </div>
+
 
         <input
           type="file"
@@ -816,14 +551,15 @@
           <span class="eyebrow">SECURITY & CONTROL</span>
           <h2>Admin Panel</h2>
           <p>
-            শুধুমাত্র অনুমোদিত প্রশাসক সম্পাদনা ও মুছে ফেলার কাজ করতে পারবেন।
+            শুধুমাত্র অনুমোদিত প্রশাসক সম্পাদনা ও মুছে ফেলার
+            কাজ করতে পারবেন।
           </p>
         </div>
 
       </div>
 
 
-      <!-- LOGIN -->
+      <!-- ADMIN LOGIN -->
       <div id="adminLoginPanel" class="panel admin-panel">
 
         <div class="panel-heading">
@@ -832,10 +568,11 @@
 
           <div>
             <h3>Admin Access</h3>
-            <p>প্রবেশ করতে গোপন Admin Code দিন</p>
+            <p>প্রবেশ করতে গোপন Admin code দিন</p>
           </div>
 
         </div>
+
 
         <form id="adminLoginForm">
 
@@ -846,7 +583,7 @@
             id="adminCodeInput"
             autocomplete="current-password"
             maxlength="256"
-            placeholder="Admin Code লিখুন"
+            placeholder="Admin code লিখুন"
             required
           >
 
@@ -856,6 +593,7 @@
 
         </form>
 
+
         <p class="admin-note">
           কোডটি ওয়েবসাইটের কোডে রাখা হয় না;
           Cloudflare server-side secret দিয়ে যাচাই করা হয়।
@@ -864,7 +602,7 @@
       </div>
 
 
-      <!-- ACTIVE ADMIN -->
+      <!-- ADMIN ACTIVE -->
       <div id="adminActivePanel" class="panel admin-panel" hidden>
 
         <div class="panel-heading">
@@ -872,11 +610,12 @@
           <div class="panel-icon">✓</div>
 
           <div>
-            <h3>Admin Access সক্রিয়</h3>
+            <h3>Admin access সক্রিয়</h3>
             <p id="adminStatusText">Admin access চালু আছে।</p>
           </div>
 
         </div>
+
 
         <p>
           এখন ব্যক্তি ও লেনদেন Edit/Delete, Backup Restore
@@ -884,7 +623,8 @@
         </p>
 
         <p class="admin-note">
-          নিরাপত্তার জন্য ৩০ মিনিট পর Admin access স্বয়ংক্রিয়ভাবে শেষ হবে।
+          নিরাপত্তার জন্য ৩০ মিনিট পর Admin access
+          স্বয়ংক্রিয়ভাবে শেষ হবে।
         </p>
 
         <button id="adminLogoutBtn" class="secondary-action">
@@ -894,14 +634,15 @@
       </div>
 
 
+      <!-- PUBLIC ACCESS INFORMATION -->
       <div class="panel">
 
-        <h3>Public Access</h3>
+        <h3>Public access</h3>
 
         <p>
           সাধারণ দর্শক হিসাব দেখতে পারবেন।
-          ব্যক্তি বা লেনদেন যোগ, সম্পাদনা, মুছে ফেলা
-          এবং Backup Restore-এর জন্য Admin Code প্রয়োজন।
+          নতুন ব্যক্তি ও লেনদেন যোগ, Edit/Delete এবং
+          Backup Restore-এর জন্য Admin Login প্রয়োজন।
         </p>
 
       </div>
@@ -927,27 +668,6 @@
 </div>
 
 
-<!-- TOAST NOTIFICATION -->
-<div
-  id="toastContainer"
-  class="toast-container"
-  aria-live="polite"
-  aria-atomic="true"
-></div>
-
-
-<!-- PRINT HEADER -->
-<div id="printHeader" class="print-only">
-
-  <h1>MasterMind HisabPro</h1>
-
-  <p>হিসাবের রিপোর্ট</p>
-
-  <span id="printReportPeriod"></span>
-
-</div>
-
-
 <!-- DEVELOPER FOOTER -->
 <footer class="developer-footer">
 
@@ -966,7 +686,81 @@
 </footer>
 
 
+<!-- APPLICATION SCRIPT -->
 <script src="./app.js" defer></script>
+
+
+<!-- THEME SYSTEM -->
+<script>
+(() => {
+  "use strict";
+
+  const selector = document.getElementById("themeSelect");
+
+  if (!selector) return;
+
+  const allowedThemes = [
+    "dark",
+    "light",
+    "midnight",
+    "graphite",
+    "slate",
+    "neon-blue",
+    "neon-pink",
+    "cyber-purple",
+    "cyber-yellow",
+    "ice",
+    "ocean",
+    "aurora",
+    "emerald",
+    "mint",
+    "forest",
+    "sunset",
+    "orange",
+    "crimson",
+    "rose",
+    "ruby",
+    "gold",
+    "gothic",
+    "lavender",
+    "coffee",
+    "royal"
+  ];
+
+  let savedTheme = "dark";
+
+  try {
+    const storedTheme = localStorage.getItem("amarHisabTheme");
+
+    if (allowedThemes.includes(storedTheme)) {
+      savedTheme = storedTheme;
+    }
+  } catch (error) {
+    console.warn("Theme preference unavailable:", error);
+  }
+
+  function applyTheme(theme) {
+    if (!allowedThemes.includes(theme)) return;
+
+    document.documentElement.dataset.theme = theme;
+
+    selector.value = theme;
+
+    try {
+      localStorage.setItem("amarHisabTheme", theme);
+    } catch (error) {
+      console.warn("Could not save theme preference:", error);
+    }
+  }
+
+  selector.addEventListener("change", () => {
+    applyTheme(selector.value);
+  });
+
+  applyTheme(savedTheme);
+
+})();
+</script>
 
 </body>
 </html>
