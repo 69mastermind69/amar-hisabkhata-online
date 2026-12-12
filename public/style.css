@@ -3196,3 +3196,57 @@ textarea:focus-visible {
     transition: none !important;
   }
 }
+
+
+/* =========================================================
+   32. PREMIUM INTERACTION & DEPTH POLISH
+========================================================= */
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+
+  /* Dashboard and content card lift */
+  .stat-card:hover,
+  .person-card:hover,
+  .people-card:hover,
+  .person-item:hover,
+  .person-overview-card:hover,
+  .record-item:hover,
+  .transaction-item:hover,
+  .record-row:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+  }
+
+  /* Soft premium panel depth */
+  .panel:hover {
+    border-color: var(--accent);
+  }
+
+  /* Interactive button feedback */
+  button:not(:disabled):hover,
+  .action-btn:hover,
+  .submit-btn:hover {
+    filter: brightness(1.08);
+  }
+
+  /* Brand icon interaction */
+  .brand:hover .brand-icon {
+    box-shadow:
+      0 0 18px var(--accent-soft),
+      0 0 32px var(--accent-soft);
+  }
+}
+
+/* Smooth tap feedback on touch devices */
+button:not(:disabled),
+.action-btn,
+.submit-btn {
+  touch-action: manipulation;
+}
+
+/* Keep disabled controls visually clear */
+button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.25);
+  opacity: 0.55;
+}
