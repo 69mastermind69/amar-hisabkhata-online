@@ -1406,7 +1406,7 @@ async function exportBackup() {
     const data = result.data || result;
 
     const backup = {
-      app: "MasterMind HisabPro",
+      app: "MASTERMIND HisabPro",
       version: 1,
       exportedAt: new Date().toISOString(),
       people: Array.isArray(data.people) ? data.people : [],
@@ -1417,7 +1417,7 @@ async function exportBackup() {
 
     downloadFile(
       JSON.stringify(backup, null, 2),
-      `MasterMind-HisabPro-Backup-${localDate()}.json`,
+      `MASTERMIND-HisabPro-Backup-${localDate()}.json`,
       "application/json;charset=utf-8"
     );
 
@@ -1586,7 +1586,7 @@ async function exportCSV() {
 
     downloadFile(
       csv,
-      `MasterMind-HisabPro-Report-${localDate()}.csv`,
+      `MASTERMIND-HisabPro-Report-${localDate()}.csv`,
       "text/csv;charset=utf-8"
     );
 
