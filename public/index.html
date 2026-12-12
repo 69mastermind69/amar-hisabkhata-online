@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <meta name="theme-color" content="#081426">
+  <meta name="theme-color" content="#080b12">
   <meta name="description" content="MASTERMIND HisabPro - Premium Online Personal Accounting Dashboard.">
   <meta name="robots" content="index,follow">
 
@@ -14,25 +14,38 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
 
+<!-- CINEMATIC BACKGROUND -->
+<div class="cinematic-background" aria-hidden="true">
+  <div class="ambient-orb ambient-orb-one"></div>
+  <div class="ambient-orb ambient-orb-two"></div>
+  <div class="ambient-orb ambient-orb-three"></div>
+  <div class="background-grid"></div>
+  <div class="background-noise"></div>
+</div>
+
 <div class="app-container">
 
-  <!-- ================= HEADER ================= -->
+  <!-- HEADER -->
 
   <header class="main-header">
 
     <div class="brand">
 
-      <div class="brand-icon">৳</div>
+      <div class="brand-icon">
+        <span>৳</span>
+        <div class="brand-icon-glow"></div>
+      </div>
 
       <div class="brand-info">
-        <h1>MASTERMIND HisabPro</h1>
+        <span class="brand-overline">WELCOME TO</span>
+        <h1>MASTERMIND <span>HisabPro</span></h1>
         <p>PREMIUM FINANCE MANAGEMENT</p>
       </div>
 
@@ -100,7 +113,7 @@
 
   <main>
 
-    <!-- ================= DASHBOARD HERO ================= -->
+    <!-- DASHBOARD HERO -->
 
     <section class="dashboard-hero">
 
@@ -126,12 +139,18 @@
           <span>✦ Secure Admin Control</span>
         </div>
 
+        <div class="hero-bottom-line">
+          <span class="hero-line"></span>
+          <span>PRECISION • CONTROL • CLARITY</span>
+        </div>
+
       </div>
 
 
       <div class="balance-card">
 
         <div class="balance-card-decoration"></div>
+        <div class="balance-card-orbit"></div>
 
         <div class="balance-top">
 
@@ -157,12 +176,14 @@
 
         <div class="balance-glow"></div>
 
+        <div class="balance-card-watermark">৳</div>
+
       </div>
 
     </section>
 
 
-    <!-- ================= STATISTICS ================= -->
+    <!-- STATISTICS -->
 
     <section class="stats-grid">
 
@@ -178,6 +199,7 @@
         <small>সকল ব্যক্তির মোট জমা</small>
 
         <div class="stat-decoration"></div>
+        <div class="stat-card-shine"></div>
 
       </article>
 
@@ -194,6 +216,7 @@
         <small>সকল ব্যক্তির মোট উত্তোলন</small>
 
         <div class="stat-decoration"></div>
+        <div class="stat-card-shine"></div>
 
       </article>
 
@@ -210,6 +233,7 @@
         <small>সংরক্ষিত ব্যক্তির সংখ্যা</small>
 
         <div class="stat-decoration"></div>
+        <div class="stat-card-shine"></div>
 
       </article>
 
@@ -226,13 +250,14 @@
         <small>সর্বমোট লেনদেন রেকর্ড</small>
 
         <div class="stat-decoration"></div>
+        <div class="stat-card-shine"></div>
 
       </article>
 
     </section>
 
 
-    <!-- ================= MAIN NAVIGATION ================= -->
+    <!-- MAIN NAVIGATION -->
 
     <nav class="main-nav" aria-label="প্রধান মেনু">
 
@@ -240,27 +265,27 @@
         <span class="nav-heading-label">WORKSPACE</span>
       </div>
 
-      <button class="nav-btn active" data-page="dashboard">
+      <button type="button" class="nav-btn active" data-page="dashboard">
         <span class="nav-icon">⌂</span>
         <span>ড্যাশবোর্ড</span>
       </button>
 
-      <button class="nav-btn" data-page="people">
+      <button type="button" class="nav-btn" data-page="people">
         <span class="nav-icon">♙</span>
         <span>ব্যক্তির হিসাব</span>
       </button>
 
-      <button class="nav-btn" data-page="transactions">
+      <button type="button" class="nav-btn" data-page="transactions">
         <span class="nav-icon">▤</span>
         <span>লেনদেন</span>
       </button>
 
-      <button class="nav-btn" data-page="backup">
+      <button type="button" class="nav-btn" data-page="backup">
         <span class="nav-icon">⬡</span>
         <span>ব্যাকআপ</span>
       </button>
 
-      <button class="nav-btn" data-page="admin">
+      <button type="button" class="nav-btn" data-page="admin">
         <span class="nav-icon">♜</span>
         <span>Admin Panel</span>
       </button>
@@ -268,7 +293,7 @@
     </nav>
 
 
-    <!-- ================= DASHBOARD PAGE ================= -->
+    <!-- DASHBOARD PAGE -->
 
     <section id="dashboardPage" class="page active">
 
@@ -292,12 +317,12 @@
 
       <div class="quick-actions">
 
-        <button id="addPersonBtn" class="action-btn">
+        <button type="button" id="addPersonBtn" class="action-btn">
           <span>＋</span>
           নতুন ব্যক্তি যোগ
         </button>
 
-        <button id="addTransactionBtn" class="action-btn secondary-action">
+        <button type="button" id="addTransactionBtn" class="action-btn secondary-action">
           <span>＋</span>
           নতুন লেনদেন
         </button>
@@ -456,7 +481,7 @@
 
           </div>
 
-          <button class="text-action" data-page="transactions">
+          <button type="button" class="text-action" data-page="transactions">
             সব দেখুন →
           </button>
 
@@ -487,7 +512,7 @@
 
           </div>
 
-          <button class="text-action" data-page="people">
+          <button type="button" class="text-action" data-page="people">
             সব ব্যক্তি →
           </button>
 
@@ -504,7 +529,7 @@
     </section>
 
 
-    <!-- ================= PEOPLE PAGE ================= -->
+    <!-- PEOPLE PAGE -->
 
     <section id="peoplePage" class="page hidden">
 
@@ -531,7 +556,7 @@
           placeholder="⌕ নাম দিয়ে খুঁজুন"
         >
 
-        <button id="peopleAddBtn">
+        <button type="button" id="peopleAddBtn">
           ＋ নতুন ব্যক্তি
         </button>
 
@@ -545,11 +570,11 @@
     </section>
 
 
-    <!-- ================= PERSON DETAILS PAGE ================= -->
+    <!-- PERSON DETAILS PAGE -->
 
     <section id="personDetailsPage" class="page hidden">
 
-      <button id="backToPeople" class="back-btn">
+      <button type="button" id="backToPeople" class="back-btn">
         ← ব্যক্তিদের তালিকায় ফিরে যান
       </button>
 
@@ -564,7 +589,7 @@
     </section>
 
 
-    <!-- ================= TRANSACTIONS PAGE ================= -->
+    <!-- TRANSACTIONS PAGE -->
 
     <section id="transactionsPage" class="page hidden">
 
@@ -613,7 +638,7 @@
     </section>
 
 
-    <!-- ================= BACKUP PAGE ================= -->
+    <!-- BACKUP PAGE -->
 
     <section id="backupPage" class="page hidden">
 
@@ -657,11 +682,12 @@
 
         <div class="backup-actions">
 
-          <button id="exportBackupBtn">
+          <button type="button" id="exportBackupBtn">
             ⬇ ব্যাকআপ ডাউনলোড
           </button>
 
           <button
+            type="button"
             id="importBackupBtn"
             class="secondary-action admin-only"
             hidden
@@ -706,7 +732,7 @@
 
         </div>
 
-        <button id="exportCSVBtn">
+        <button type="button" id="exportCSVBtn">
           ⬇ CSV রিপোর্ট ডাউনলোড
         </button>
 
@@ -737,7 +763,7 @@
           এই কাজটি সম্পন্ন হলে ডেটা পুনরুদ্ধার করা কঠিন হতে পারে।
         </p>
 
-        <button id="clearDataBtn">
+        <button type="button" id="clearDataBtn">
           সব ডেটা মুছে ফেলুন
         </button>
 
@@ -746,7 +772,7 @@
     </section>
 
 
-    <!-- ================= ADMIN PAGE ================= -->
+    <!-- ADMIN PAGE -->
 
     <section id="adminPage" class="page hidden">
 
@@ -867,7 +893,7 @@
         </div>
 
 
-        <button id="adminLogoutBtn" class="secondary-action">
+        <button type="button" id="adminLogoutBtn" class="secondary-action">
           ↪ Admin থেকে Logout
         </button>
 
@@ -906,7 +932,7 @@
   </main>
 
 
-  <!-- ================= MAIN FOOTER ================= -->
+  <!-- MAIN FOOTER -->
 
   <footer class="main-footer">
 
@@ -929,7 +955,7 @@
 </div>
 
 
-<!-- ================= DEVELOPER FOOTER ================= -->
+<!-- DEVELOPER FOOTER -->
 
 <footer class="developer-footer">
 
@@ -950,12 +976,12 @@
 </footer>
 
 
-<!-- ================= APPLICATION SCRIPT ================= -->
+<!-- APPLICATION SCRIPT -->
 
 <script src="./app.js" defer></script>
 
 
-<!-- ================= THEME SYSTEM ================= -->
+<!-- THEME SYSTEM -->
 
 <script>
 (() => {
