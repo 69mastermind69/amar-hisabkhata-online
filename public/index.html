@@ -17,48 +17,81 @@
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="./style.css">
+
 </head>
 
 <body>
 
-<!-- CINEMATIC BACKGROUND -->
+<!-- ==========================================
+     CINEMATIC BACKGROUND
+========================================== -->
+
 <div class="cinematic-background" aria-hidden="true">
+
   <div class="ambient-orb ambient-orb-one"></div>
   <div class="ambient-orb ambient-orb-two"></div>
   <div class="ambient-orb ambient-orb-three"></div>
+
   <div class="background-grid"></div>
   <div class="background-noise"></div>
+
+  <div class="background-light-sweep"></div>
+
 </div>
+
+
+<!-- ==========================================
+     APPLICATION
+========================================== -->
 
 <div class="app-container">
 
-  <!-- HEADER -->
+
+  <!-- ==========================================
+       HEADER
+  ========================================== -->
 
   <header class="main-header">
 
     <div class="brand">
 
       <div class="brand-icon">
+
         <span>৳</span>
+
         <div class="brand-icon-glow"></div>
+
       </div>
 
       <div class="brand-info">
+
         <span class="brand-overline">WELCOME TO</span>
-        <h1>MASTERMIND <span>HisabPro</span></h1>
+
+        <h1>
+          MASTERMIND
+          <span>HisabPro</span>
+        </h1>
+
         <p>PREMIUM FINANCE MANAGEMENT</p>
+
       </div>
 
     </div>
 
+
     <div class="header-tools">
 
       <div class="header-date-box">
+
         <span class="header-date-icon">◷</span>
+
         <span class="header-date" id="todayDate"></span>
+
       </div>
 
+
       <div class="theme-control">
+
         <span class="theme-control-label">THEME</span>
 
         <select id="themeSelect" aria-label="ডিজাইন পরিবর্তন">
@@ -104,6 +137,7 @@
           </optgroup>
 
         </select>
+
       </div>
 
     </div>
@@ -111,68 +145,107 @@
   </header>
 
 
+  <!-- ==========================================
+       MAIN CONTENT
+  ========================================== -->
+
   <main>
 
-    <!-- DASHBOARD HERO -->
 
-    <section class="dashboard-hero">
+    <!-- ==========================================
+         DASHBOARD HERO
+    ========================================== -->
+
+    <section class="dashboard-hero" data-cinematic="hero">
 
       <div class="hero-copy">
 
         <span class="eyebrow">
+
           <span class="live-dot"></span>
+
           YOUR FINANCIAL COMMAND CENTER
+
         </span>
+
 
         <h2>
           আপনার হিসাব,
           <span>এখন আরও স্মার্ট।</span>
         </h2>
 
+
         <p>
           জমা, উত্তোলন, ব্যক্তিভিত্তিক হিসাব ও প্রতিদিনের
           আর্থিক কার্যক্রম পরিচালনা করুন একটি জায়গা থেকে।
         </p>
 
+
         <div class="hero-highlights">
+
           <span>✦ Smart Accounting</span>
+
           <span>✦ Secure Admin Control</span>
+
         </div>
 
+
         <div class="hero-bottom-line">
+
           <span class="hero-line"></span>
+
           <span>PRECISION • CONTROL • CLARITY</span>
+
         </div>
 
       </div>
 
 
-      <div class="balance-card">
+
+      <!-- TOTAL BALANCE CARD -->
+
+      <div class="balance-card" data-cinematic="balance">
 
         <div class="balance-card-decoration"></div>
+
         <div class="balance-card-orbit"></div>
+
 
         <div class="balance-top">
 
           <div>
-            <span class="balance-label">TOTAL AVAILABLE BALANCE</span>
+
+            <span class="balance-label">
+              TOTAL AVAILABLE BALANCE
+            </span>
+
             <p>সর্বমোট বর্তমান ব্যালেন্স</p>
+
           </div>
+
 
           <div class="balance-symbol">৳</div>
 
         </div>
 
+
         <h2 id="totalBalance">৳ ০</h2>
 
+
         <div class="balance-bottom">
+
           <span class="balance-status">
+
             <span class="live-dot"></span>
+
             সকল ব্যক্তির সম্মিলিত ব্যালেন্স
+
           </span>
 
           <span class="balance-card-tag">HISABPRO</span>
+
         </div>
+
 
         <div class="balance-glow"></div>
 
@@ -183,73 +256,104 @@
     </section>
 
 
-    <!-- STATISTICS -->
 
-    <section class="stats-grid">
+    <!-- ==========================================
+         STATISTICS
+    ========================================== -->
+
+    <section class="stats-grid" aria-label="হিসাবের সারসংক্ষেপ">
+
 
       <article class="stat-card deposit-card">
 
         <div class="stat-card-top">
+
           <div class="stat-icon">↗</div>
+
           <span class="stat-label">TOTAL DEPOSIT</span>
+
         </div>
 
         <span class="stat-title">সর্বমোট জমা</span>
+
         <h3 id="totalDeposit">৳ ০</h3>
+
         <small>সকল ব্যক্তির মোট জমা</small>
 
         <div class="stat-decoration"></div>
+
         <div class="stat-card-shine"></div>
 
       </article>
+
 
 
       <article class="stat-card withdraw-card">
 
         <div class="stat-card-top">
+
           <div class="stat-icon">↙</div>
+
           <span class="stat-label">TOTAL WITHDRAW</span>
+
         </div>
 
         <span class="stat-title">সর্বমোট উত্তোলন</span>
+
         <h3 id="totalWithdraw">৳ ০</h3>
+
         <small>সকল ব্যক্তির মোট উত্তোলন</small>
 
         <div class="stat-decoration"></div>
+
         <div class="stat-card-shine"></div>
 
       </article>
+
 
 
       <article class="stat-card people-stat">
 
         <div class="stat-card-top">
+
           <div class="stat-icon">♙</div>
+
           <span class="stat-label">TOTAL PEOPLE</span>
+
         </div>
 
         <span class="stat-title">মোট ব্যক্তি</span>
+
         <h3 id="totalPeople">০</h3>
+
         <small>সংরক্ষিত ব্যক্তির সংখ্যা</small>
 
         <div class="stat-decoration"></div>
+
         <div class="stat-card-shine"></div>
 
       </article>
 
 
+
       <article class="stat-card transaction-stat">
 
         <div class="stat-card-top">
+
           <div class="stat-icon">▤</div>
+
           <span class="stat-label">TOTAL ACTIVITY</span>
+
         </div>
 
         <span class="stat-title">মোট লেনদেন</span>
+
         <h3 id="totalTransactions">০</h3>
+
         <small>সর্বমোট লেনদেন রেকর্ড</small>
 
         <div class="stat-decoration"></div>
+
         <div class="stat-card-shine"></div>
 
       </article>
@@ -257,77 +361,160 @@
     </section>
 
 
-    <!-- MAIN NAVIGATION -->
+
+    <!-- ==========================================
+         MAIN NAVIGATION
+    ========================================== -->
 
     <nav class="main-nav" aria-label="প্রধান মেনু">
 
       <div class="nav-heading">
+
         <span class="nav-heading-label">WORKSPACE</span>
+
       </div>
 
-      <button type="button" class="nav-btn active" data-page="dashboard">
+
+      <button
+        type="button"
+        class="nav-btn active"
+        data-page="dashboard"
+        aria-label="ড্যাশবোর্ড"
+      >
+
         <span class="nav-icon">⌂</span>
+
         <span>ড্যাশবোর্ড</span>
+
       </button>
 
-      <button type="button" class="nav-btn" data-page="people">
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="people"
+        aria-label="ব্যক্তির হিসাব"
+      >
+
         <span class="nav-icon">♙</span>
+
         <span>ব্যক্তির হিসাব</span>
+
       </button>
 
-      <button type="button" class="nav-btn" data-page="transactions">
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="transactions"
+        aria-label="লেনদেন"
+      >
+
         <span class="nav-icon">▤</span>
+
         <span>লেনদেন</span>
+
       </button>
 
-      <button type="button" class="nav-btn" data-page="backup">
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="backup"
+        aria-label="ব্যাকআপ"
+      >
+
         <span class="nav-icon">⬡</span>
+
         <span>ব্যাকআপ</span>
+
       </button>
 
-      <button type="button" class="nav-btn" data-page="admin">
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="admin"
+        aria-label="Admin Panel"
+      >
+
         <span class="nav-icon">♜</span>
+
         <span>Admin Panel</span>
+
       </button>
 
     </nav>
 
 
-    <!-- DASHBOARD PAGE -->
 
-    <section id="dashboardPage" class="page active">
+    <!-- ==========================================
+         DASHBOARD PAGE
+    ========================================== -->
+
+    <section
+      id="dashboardPage"
+      class="page active"
+      aria-label="ড্যাশবোর্ড"
+    >
+
 
       <div class="section-heading">
 
         <div>
+
           <span class="eyebrow">OVERVIEW / 01</span>
+
           <h2>ড্যাশবোর্ড</h2>
+
           <p>আপনার আর্থিক কার্যক্রমের সম্পূর্ণ চিত্র</p>
+
         </div>
 
+
         <div class="section-status">
+
           <span class="live-dot"></span>
+
           ACCOUNT OVERVIEW
+
         </div>
 
       </div>
+
 
 
       <!-- QUICK ACTIONS -->
 
       <div class="quick-actions">
 
-        <button type="button" id="addPersonBtn" class="action-btn">
+        <button
+          type="button"
+          id="addPersonBtn"
+          class="action-btn"
+        >
+
           <span>＋</span>
+
           নতুন ব্যক্তি যোগ
+
         </button>
 
-        <button type="button" id="addTransactionBtn" class="action-btn secondary-action">
+
+        <button
+          type="button"
+          id="addTransactionBtn"
+          class="action-btn secondary-action"
+        >
+
           <span>＋</span>
+
           নতুন লেনদেন
+
         </button>
 
       </div>
+
 
 
       <!-- FORM GRID -->
@@ -346,9 +533,15 @@
               <div class="panel-icon">♙</div>
 
               <div>
-                <span class="panel-kicker">ACCOUNT CREATION</span>
+
+                <span class="panel-kicker">
+                  ACCOUNT CREATION
+                </span>
+
                 <h3>নতুন ব্যক্তি</h3>
+
                 <p>নতুন হিসাবের জন্য ব্যক্তি যোগ করুন</p>
+
               </div>
 
             </div>
@@ -360,24 +553,32 @@
 
           <form id="personForm">
 
-            <label for="personNameInput">ব্যক্তির নাম</label>
+            <label for="personNameInput">
+              ব্যক্তির নাম
+            </label>
 
             <input
               type="text"
               id="personNameInput"
               placeholder="ব্যক্তির নাম লিখুন"
               maxlength="80"
+              autocomplete="off"
               required
             >
 
+
             <button type="submit" class="submit-btn">
+
               <span>＋</span>
+
               ব্যক্তি সংরক্ষণ করুন
+
             </button>
 
           </form>
 
         </div>
+
 
 
         <!-- TRANSACTION FORM -->
@@ -391,9 +592,15 @@
               <div class="panel-icon">৳</div>
 
               <div>
-                <span class="panel-kicker">NEW TRANSACTION</span>
+
+                <span class="panel-kicker">
+                  NEW TRANSACTION
+                </span>
+
                 <h3>নতুন লেনদেন</h3>
+
                 <p>জমা অথবা উত্তোলন যোগ করুন</p>
+
               </div>
 
             </div>
@@ -405,22 +612,35 @@
 
           <form id="transactionForm">
 
-            <label for="transactionPerson">ব্যক্তি নির্বাচন</label>
+            <label for="transactionPerson">
+              ব্যক্তি নির্বাচন
+            </label>
 
             <select id="transactionPerson" required>
-              <option value="">প্রথমে ব্যক্তি যোগ করুন</option>
+
+              <option value="">
+                প্রথমে ব্যক্তি যোগ করুন
+              </option>
+
             </select>
 
 
-            <label for="transactionType">লেনদেনের ধরন</label>
+            <label for="transactionType">
+              লেনদেনের ধরন
+            </label>
 
             <select id="transactionType" required>
+
               <option value="deposit">জমা</option>
+
               <option value="withdraw">উত্তোলন</option>
+
             </select>
 
 
-            <label for="transactionAmount">টাকার পরিমাণ</label>
+            <label for="transactionAmount">
+              টাকার পরিমাণ
+            </label>
 
             <input
               type="number"
@@ -432,7 +652,9 @@
             >
 
 
-            <label for="transactionDate">তারিখ</label>
+            <label for="transactionDate">
+              তারিখ
+            </label>
 
             <input
               type="date"
@@ -441,7 +663,9 @@
             >
 
 
-            <label for="transactionNote">বিবরণ (ঐচ্ছিক)</label>
+            <label for="transactionNote">
+              বিবরণ (ঐচ্ছিক)
+            </label>
 
             <input
               type="text"
@@ -452,8 +676,11 @@
 
 
             <button type="submit" class="submit-btn">
+
               <span>＋</span>
+
               লেনদেন সংরক্ষণ করুন
+
             </button>
 
           </form>
@@ -461,6 +688,7 @@
         </div>
 
       </div>
+
 
 
       <!-- RECENT TRANSACTIONS -->
@@ -474,24 +702,41 @@
             <div class="panel-icon">◷</div>
 
             <div>
-              <span class="panel-kicker">LATEST ACTIVITY</span>
+
+              <span class="panel-kicker">
+                LATEST ACTIVITY
+              </span>
+
               <h3>সাম্প্রতিক লেনদেন</h3>
+
               <p>সর্বশেষ আর্থিক কার্যক্রম</p>
+
             </div>
 
           </div>
 
-          <button type="button" class="text-action" data-page="transactions">
+
+          <button
+            type="button"
+            class="text-action"
+            data-page="transactions"
+          >
             সব দেখুন →
           </button>
 
         </div>
 
+
         <div id="recentTransactions" class="record-list">
-          <p class="empty-message">এখনো কোনো লেনদেন নেই।</p>
+
+          <p class="empty-message">
+            এখনো কোনো লেনদেন নেই।
+          </p>
+
         </div>
 
       </div>
+
 
 
       <!-- RECENT PEOPLE -->
@@ -505,23 +750,39 @@
             <div class="panel-icon">♙</div>
 
             <div>
-              <span class="panel-kicker">ACCOUNT DIRECTORY</span>
+
+              <span class="panel-kicker">
+                ACCOUNT DIRECTORY
+              </span>
+
               <h3>ব্যক্তিভিত্তিক হিসাব</h3>
-              <p>প্রত্যেক ব্যক্তির আলাদা হিসাব দেখতে নাম নির্বাচন করুন</p>
+
+              <p>
+                প্রত্যেক ব্যক্তির আলাদা হিসাব দেখতে নাম নির্বাচন করুন
+              </p>
+
             </div>
 
           </div>
 
-          <button type="button" class="text-action" data-page="people">
+
+          <button
+            type="button"
+            class="text-action"
+            data-page="people"
+          >
             সব ব্যক্তি →
           </button>
 
         </div>
 
+
         <div id="recentPeople" class="people-overview">
+
           <p class="empty-message">
             এখনো কোনো ব্যক্তি যোগ করা হয়নি।
           </p>
+
         </div>
 
       </div>
@@ -529,17 +790,31 @@
     </section>
 
 
-    <!-- PEOPLE PAGE -->
 
-    <section id="peoplePage" class="page hidden">
+    <!-- ==========================================
+         PEOPLE PAGE
+    ========================================== -->
+
+    <section
+      id="peoplePage"
+      class="page hidden"
+      aria-label="ব্যক্তির হিসাব"
+    >
 
       <div class="section-heading">
 
         <div>
+
           <span class="eyebrow">WORKSPACE / 02</span>
+
           <h2>ব্যক্তির হিসাব</h2>
-          <p>প্রত্যেক ব্যক্তির আলাদা জমা, উত্তোলন ও ব্যালেন্স</p>
+
+          <p>
+            প্রত্যেক ব্যক্তির আলাদা জমা, উত্তোলন ও ব্যালেন্স
+          </p>
+
         </div>
+
 
         <div class="section-status">
           ACCOUNT DIRECTORY
@@ -548,13 +823,16 @@
       </div>
 
 
+
       <div class="toolbar">
 
         <input
           type="search"
           id="peopleSearch"
           placeholder="⌕ নাম দিয়ে খুঁজুন"
+          aria-label="ব্যক্তির নাম দিয়ে খুঁজুন"
         >
+
 
         <button type="button" id="peopleAddBtn">
           ＋ নতুন ব্যক্তি
@@ -563,20 +841,39 @@
       </div>
 
 
+
       <div id="peopleList" class="people-grid">
-        <p class="empty-message">কোনো ব্যক্তি পাওয়া যায়নি।</p>
+
+        <p class="empty-message">
+          কোনো ব্যক্তি পাওয়া যায়নি।
+        </p>
+
       </div>
 
     </section>
 
 
-    <!-- PERSON DETAILS PAGE -->
 
-    <section id="personDetailsPage" class="page hidden">
+    <!-- ==========================================
+         PERSON DETAILS PAGE
+    ========================================== -->
 
-      <button type="button" id="backToPeople" class="back-btn">
+    <section
+      id="personDetailsPage"
+      class="page hidden"
+      aria-label="ব্যক্তির বিস্তারিত হিসাব"
+    >
+
+      <button
+        type="button"
+        id="backToPeople"
+        class="back-btn"
+      >
+
         ← ব্যক্তিদের তালিকায় ফিরে যান
+
       </button>
+
 
       <div id="personDetails" class="panel person-detail-panel">
 
@@ -589,17 +886,29 @@
     </section>
 
 
-    <!-- TRANSACTIONS PAGE -->
 
-    <section id="transactionsPage" class="page hidden">
+    <!-- ==========================================
+         TRANSACTIONS PAGE
+    ========================================== -->
+
+    <section
+      id="transactionsPage"
+      class="page hidden"
+      aria-label="সকল লেনদেন"
+    >
 
       <div class="section-heading">
 
         <div>
+
           <span class="eyebrow">WORKSPACE / 03</span>
+
           <h2>সকল লেনদেন</h2>
+
           <p>জমা ও উত্তোলনের সম্পূর্ণ ইতিহাস</p>
+
         </div>
+
 
         <div class="section-status">
           TRANSACTION HISTORY
@@ -608,23 +917,32 @@
       </div>
 
 
+
       <div class="filter-area">
 
         <input
           type="search"
           id="transactionSearch"
           placeholder="⌕ নাম বা বিবরণ দিয়ে খুঁজুন"
+          aria-label="লেনদেন খুঁজুন"
         >
 
-        <select id="transactionFilter">
+
+        <select
+          id="transactionFilter"
+          aria-label="লেনদেনের ধরন অনুযায়ী ফিল্টার"
+        >
 
           <option value="all">সকল লেনদেন</option>
+
           <option value="deposit">শুধু জমা</option>
+
           <option value="withdraw">শুধু উত্তোলন</option>
 
         </select>
 
       </div>
+
 
 
       <div id="transactionList" class="record-list">
@@ -638,23 +956,38 @@
     </section>
 
 
-    <!-- BACKUP PAGE -->
 
-    <section id="backupPage" class="page hidden">
+    <!-- ==========================================
+         BACKUP PAGE
+    ========================================== -->
+
+    <section
+      id="backupPage"
+      class="page hidden"
+      aria-label="ডেটা ও ব্যাকআপ"
+    >
 
       <div class="section-heading">
 
         <div>
+
           <span class="eyebrow">WORKSPACE / 04</span>
+
           <h2>ডেটা ও ব্যাকআপ</h2>
-          <p>আপনার হিসাব সংরক্ষণ ও রিপোর্ট ডাউনলোড করুন</p>
+
+          <p>
+            আপনার হিসাব সংরক্ষণ ও রিপোর্ট ডাউনলোড করুন
+          </p>
+
         </div>
+
 
         <div class="section-status">
           DATA MANAGEMENT
         </div>
 
       </div>
+
 
 
       <!-- JSON BACKUP -->
@@ -668,16 +1001,26 @@
             <div class="panel-icon">⬇</div>
 
             <div>
-              <span class="panel-kicker">JSON DATA ARCHIVE</span>
+
+              <span class="panel-kicker">
+                JSON DATA ARCHIVE
+              </span>
+
               <h3>JSON ব্যাকআপ</h3>
-              <p>সকল ব্যক্তি ও লেনদেন একটি ফাইলে রাখুন</p>
+
+              <p>
+                সকল ব্যক্তি ও লেনদেন একটি ফাইলে রাখুন
+              </p>
+
             </div>
 
           </div>
 
+
           <span class="panel-number">01</span>
 
         </div>
+
 
 
         <div class="backup-actions">
@@ -685,6 +1028,7 @@
           <button type="button" id="exportBackupBtn">
             ⬇ ব্যাকআপ ডাউনলোড
           </button>
+
 
           <button
             type="button"
@@ -698,6 +1042,7 @@
         </div>
 
 
+
         <input
           type="file"
           id="backupFile"
@@ -705,11 +1050,13 @@
           hidden
         >
 
+
         <p class="admin-note">
           Backup Restore শুধুমাত্র Admin Login করার পর করা যাবে।
         </p>
 
       </div>
+
 
 
       <!-- CSV REPORT -->
@@ -723,20 +1070,30 @@
             <div class="panel-icon">▤</div>
 
             <div>
-              <span class="panel-kicker">SPREADSHEET REPORT</span>
+
+              <span class="panel-kicker">
+                SPREADSHEET REPORT
+              </span>
+
               <h3>CSV রিপোর্ট</h3>
-              <p>Excel অথবা Google Sheets-এ হিসাব খোলার জন্য</p>
+
+              <p>
+                Excel অথবা Google Sheets-এ হিসাব খোলার জন্য
+              </p>
+
             </div>
 
           </div>
 
         </div>
 
+
         <button type="button" id="exportCSVBtn">
           ⬇ CSV রিপোর্ট ডাউনলোড
         </button>
 
       </div>
+
 
 
       <!-- DANGER ZONE -->
@@ -750,18 +1107,23 @@
             <div class="panel-icon">!</div>
 
             <div>
+
               <span class="panel-kicker">DANGER ZONE</span>
+
               <h3>ডেটা ম্যানেজমেন্ট</h3>
+
             </div>
 
           </div>
 
         </div>
 
+
         <p>
           ডেটা মুছে ফেলার আগে অবশ্যই JSON ব্যাকআপ রাখবেন।
           এই কাজটি সম্পন্ন হলে ডেটা পুনরুদ্ধার করা কঠিন হতে পারে।
         </p>
+
 
         <button type="button" id="clearDataBtn">
           সব ডেটা মুছে ফেলুন
@@ -772,23 +1134,38 @@
     </section>
 
 
-    <!-- ADMIN PAGE -->
 
-    <section id="adminPage" class="page hidden">
+    <!-- ==========================================
+         ADMIN PAGE
+    ========================================== -->
+
+    <section
+      id="adminPage"
+      class="page hidden"
+      aria-label="Admin Panel"
+    >
 
       <div class="section-heading">
 
         <div>
+
           <span class="eyebrow">WORKSPACE / 05</span>
+
           <h2>Admin Panel</h2>
-          <p>প্রশাসনিক অনুমতি ও নিরাপত্তা নিয়ন্ত্রণ</p>
+
+          <p>
+            প্রশাসনিক অনুমতি ও নিরাপত্তা নিয়ন্ত্রণ
+          </p>
+
         </div>
+
 
         <div class="section-status">
           SECURITY CONTROL
         </div>
 
       </div>
+
 
 
       <!-- ADMIN LOGIN -->
@@ -802,16 +1179,26 @@
             <div class="panel-icon">♜</div>
 
             <div>
-              <span class="panel-kicker">SECURE AUTHENTICATION</span>
+
+              <span class="panel-kicker">
+                SECURE AUTHENTICATION
+              </span>
+
               <h3>Admin Access</h3>
-              <p>প্রবেশ করতে গোপন Admin code দিন</p>
+
+              <p>
+                প্রবেশ করতে গোপন Admin code দিন
+              </p>
+
             </div>
 
           </div>
 
+
           <span class="panel-number">01</span>
 
         </div>
+
 
 
         <form id="adminLoginForm">
@@ -819,6 +1206,7 @@
           <label for="adminCodeInput">
             Admin Code
           </label>
+
 
           <input
             type="password"
@@ -829,11 +1217,13 @@
             required
           >
 
+
           <button type="submit" class="submit-btn">
             ♜ Admin Panel-এ প্রবেশ
           </button>
 
         </form>
+
 
 
         <div class="security-information">
@@ -850,9 +1240,14 @@
       </div>
 
 
+
       <!-- ADMIN ACTIVE -->
 
-      <div id="adminActivePanel" class="panel admin-panel" hidden>
+      <div
+        id="adminActivePanel"
+        class="panel admin-panel"
+        hidden
+      >
 
         <div class="panel-heading">
 
@@ -861,12 +1256,21 @@
             <div class="panel-icon">✓</div>
 
             <div>
-              <span class="panel-kicker">AUTHENTICATED SESSION</span>
+
+              <span class="panel-kicker">
+                AUTHENTICATED SESSION
+              </span>
+
               <h3>Admin access সক্রিয়</h3>
-              <p id="adminStatusText">Admin access চালু আছে।</p>
+
+              <p id="adminStatusText">
+                Admin access চালু আছে।
+              </p>
+
             </div>
 
           </div>
+
 
           <span class="admin-active-badge">
             ACTIVE
@@ -875,10 +1279,12 @@
         </div>
 
 
+
         <p>
           এখন ব্যক্তি ও লেনদেন Edit/Delete, Backup Restore
           এবং সব ডেটা মুছে ফেলার অনুমতি সক্রিয়।
         </p>
+
 
 
         <div class="security-information">
@@ -893,11 +1299,17 @@
         </div>
 
 
-        <button type="button" id="adminLogoutBtn" class="secondary-action">
+
+        <button
+          type="button"
+          id="adminLogoutBtn"
+          class="secondary-action"
+        >
           ↪ Admin থেকে Logout
         </button>
 
       </div>
+
 
 
       <!-- PUBLIC ACCESS INFORMATION -->
@@ -911,13 +1323,19 @@
             <div class="panel-icon">◎</div>
 
             <div>
-              <span class="panel-kicker">ACCESS INFORMATION</span>
+
+              <span class="panel-kicker">
+                ACCESS INFORMATION
+              </span>
+
               <h3>Public access</h3>
+
             </div>
 
           </div>
 
         </div>
+
 
         <p>
           সাধারণ দর্শক হিসাব দেখতে পারবেন।
@@ -932,7 +1350,10 @@
   </main>
 
 
-  <!-- MAIN FOOTER -->
+
+  <!-- ==========================================
+       MAIN FOOTER
+  ========================================== -->
 
   <footer class="main-footer">
 
@@ -955,13 +1376,18 @@
 </div>
 
 
-<!-- DEVELOPER FOOTER -->
+
+<!-- ==========================================
+     DEVELOPER FOOTER
+========================================== -->
 
 <footer class="developer-footer">
 
   <div class="footer-line"></div>
 
-  <p class="footer-label">DESIGNED & DEVELOPED BY</p>
+  <p class="footer-label">
+    DESIGNED & DEVELOPED BY
+  </p>
 
   <h2>MASTERMIND</h2>
 
@@ -976,82 +1402,128 @@
 </footer>
 
 
-<!-- APPLICATION SCRIPT -->
+
+<!-- ==========================================
+     APPLICATION SCRIPT
+========================================== -->
 
 <script src="./app.js" defer></script>
 
 
-<!-- THEME SYSTEM -->
+
+<!-- ==========================================
+     THEME SYSTEM
+========================================== -->
 
 <script>
 (() => {
+
   "use strict";
 
   const selector = document.getElementById("themeSelect");
 
   if (!selector) return;
 
+
   const allowedThemes = [
+
     "dark",
     "light",
     "midnight",
     "graphite",
     "slate",
+
     "neon-blue",
     "neon-pink",
     "cyber-purple",
     "cyber-yellow",
     "ice",
+
     "ocean",
     "aurora",
     "emerald",
     "mint",
     "forest",
+
     "sunset",
     "orange",
     "crimson",
     "rose",
     "ruby",
+
     "gold",
     "gothic",
     "lavender",
     "coffee",
     "royal"
+
   ];
+
 
   let savedTheme = "dark";
 
+
   try {
+
     const storedTheme = localStorage.getItem("amarHisabTheme");
 
     if (allowedThemes.includes(storedTheme)) {
       savedTheme = storedTheme;
     }
+
   } catch (error) {
-    console.warn("Theme preference unavailable:", error);
+
+    console.warn(
+      "Theme preference unavailable:",
+      error
+    );
+
   }
 
+
+
   function applyTheme(theme) {
+
     if (!allowedThemes.includes(theme)) return;
 
     document.documentElement.dataset.theme = theme;
+
     selector.value = theme;
 
+
     try {
-      localStorage.setItem("amarHisabTheme", theme);
+
+      localStorage.setItem(
+        "amarHisabTheme",
+        theme
+      );
+
     } catch (error) {
-      console.warn("Could not save theme preference:", error);
+
+      console.warn(
+        "Could not save theme preference:",
+        error
+      );
+
     }
+
   }
 
+
+
   selector.addEventListener("change", () => {
+
     applyTheme(selector.value);
+
   });
+
 
   applyTheme(savedTheme);
 
+
 })();
 </script>
+
 
 </body>
 </html>
