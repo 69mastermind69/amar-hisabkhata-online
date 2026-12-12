@@ -3250,3 +3250,205 @@ button:disabled {
   filter: grayscale(0.25);
   opacity: 0.55;
 }
+
+
+/* =========================================================
+   33. MASTERMIND PREMIUM DASHBOARD REDESIGN
+   Visual-only override. Existing features are preserved.
+========================================================= */
+
+:root {
+  --premium-glass: rgba(17, 29, 52, 0.76);
+  --premium-glass-border: rgba(160, 185, 255, 0.18);
+  --premium-deep-shadow: 0 24px 65px rgba(0, 0, 0, 0.32);
+}
+
+/* Overall premium atmosphere */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 10% 5%, rgba(91, 111, 255, 0.15), transparent 38%),
+    radial-gradient(ellipse at 90% 25%, rgba(0, 205, 190, 0.09), transparent 35%),
+    linear-gradient(145deg, var(--bg), var(--bg-secondary), var(--bg));
+}
+
+/* Wider, cleaner dashboard layout */
+.app-container {
+  max-width: 1500px;
+  padding: 28px clamp(14px, 3vw, 42px);
+}
+
+/* Premium floating header */
+.main-header {
+  position: relative;
+  overflow: hidden;
+  background: var(--premium-glass);
+  border: 1px solid var(--premium-glass-border);
+  border-radius: 24px;
+  box-shadow: var(--premium-deep-shadow);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+/* Brand icon upgrade */
+.brand-icon {
+  border-radius: 18px;
+  box-shadow:
+    0 0 22px var(--accent-soft),
+    0 12px 30px rgba(0, 0, 0, 0.22);
+}
+
+/* Large premium hero */
+.dashboard-hero {
+  min-height: 300px;
+  padding: clamp(22px, 4vw, 44px);
+  border-radius: 30px;
+  border: 1px solid var(--premium-glass-border);
+  background:
+    radial-gradient(circle at 90% 10%, var(--accent-soft), transparent 38%),
+    linear-gradient(135deg, var(--surface-solid), var(--surface));
+  box-shadow: var(--premium-deep-shadow);
+}
+
+/* Premium balance display */
+.balance-card {
+  min-height: 205px;
+  padding: 30px;
+  border-radius: 25px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255,255,255,0.22), transparent 42%),
+    linear-gradient(135deg, var(--accent-strong), var(--accent));
+  box-shadow:
+    0 22px 50px rgba(0, 0, 0, 0.25),
+    0 0 35px var(--accent-soft);
+}
+
+.balance-card h2 {
+  font-size: clamp(30px, 4vw, 44px);
+  letter-spacing: -1px;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.16);
+}
+
+/* Consistent glass surfaces */
+.panel,
+.stat-card,
+.section-card {
+  border: 1px solid var(--premium-glass-border);
+  border-radius: 22px;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Better visual spacing */
+.page {
+  padding-top: 8px;
+}
+
+.panel {
+  padding: clamp(16px, 2.5vw, 26px);
+}
+
+/* Premium navigation */
+.main-nav {
+  padding: 9px;
+  border: 1px solid var(--premium-glass-border);
+  border-radius: 20px;
+  background: var(--premium-glass);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.main-nav button {
+  border-radius: 14px;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.main-nav button.active {
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+  color: #fff;
+  box-shadow: 0 7px 22px var(--accent-soft);
+}
+
+/* Premium form controls */
+input,
+select,
+textarea {
+  border-radius: 13px;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+/* Premium buttons */
+button {
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    filter 0.22s ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mobile refinement */
+@media (max-width: 700px) {
+  .app-container {
+    padding: 14px 12px 22px;
+  }
+
+  .main-header {
+    border-radius: 19px;
+    padding: 15px;
+  }
+
+  .dashboard-hero {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 21px;
+    border-radius: 23px;
+  }
+
+  .balance-card {
+    min-height: 180px;
+    padding: 22px;
+    border-radius: 20px;
+  }
+
+  .main-nav {
+    border-radius: 16px;
+  }
+
+  .panel,
+  .stat-card {
+    border-radius: 18px;
+  }
+}
