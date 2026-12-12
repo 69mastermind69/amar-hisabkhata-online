@@ -213,50 +213,34 @@ function sortTransactions(items) {
    CINEMATIC NUMBER ANIMATION
 ========================================== */
 
+
 function animateNumber(node, targetValue, formatter) {
   if (!node) return;
 
   const target = Number(targetValue) || 0;
 
-  const reducedMotion = window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  if (
-    reducedMotion ||
-    typeof window.requestAnimationFrame !== "function"
-  ) {
-    if (node.__numberAnimationFrame) {
-      cancelAnimationFrame(node.__numberAnimationFrame);
-    }
-
-    node.__numberAnimationFrame = null;
-    node.__numberAnimationCurrent = target;
-    node.__numberAnimationTarget = target;
-
-    node.textContent = formatter(target);
-
-    return;
-  }
+  const reducedMotion = window.matchMedia?.(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
 
   if (node.__numberAnimationFrame) {
     cancelAnimationFrame(node.__numberAnimationFrame);
+    node.__numberAnimationFrame = null;
   }
 
-  const previousTarget = Number(
-    node.__numberAnimationTarget
-  );
-
-  const previousCurrent = Number(
-    node.__numberAnimationCurrent
-  );
-
-  let startValue = 0;
-
-  if (Number.isFinite(previousCurrent)) {
-    startValue = previousCurrent;
-  } else if (Number.isFinite(previousTarget)) {
-    startValue = previousTarget;
+  if (reducedMotion) {
+    node.__numberAnimationCurrent = target;
+    node.__numberAnimationTarget = target;
+    node.textContent = formatter(target);
+    return;
   }
+
+  const hasAnimatedBefore =
+    Number.isFinite(node.__numberAnimationCurrent);
+
+  const startValue = hasAnimatedBefore
+    ? node.__numberAnimationCurrent
+    : 0;
 
   node.__numberAnimationTarget = target;
 
@@ -268,26 +252,23 @@ function animateNumber(node, targetValue, formatter) {
     return;
   }
 
-  const duration = 700;
+  const duration = 1400;
   const startTime = performance.now();
 
   function updateNumber(currentTime) {
-    const elapsed = currentTime - startTime;
-
-    const progress = Math.min(elapsed / duration, 1);
-
-    const easedProgress = 1 - Math.pow(
-      1 - progress,
-      3
+    const progress = Math.min(
+      (currentTime - startTime) / duration,
+      1
     );
 
-    const currentValue = startValue +
-      difference * easedProgress;
+    // Smooth ease-out animation
+    const eased = 1 - Math.pow(1 - progress, 4);
 
-    node.__numberAnimationCurrent = currentValue;
+    const current = startValue + difference * eased;
 
+    node.__numberAnimationCurrent = current;
     node.textContent = formatter(
-      progress >= 1 ? target : currentValue
+      progress >= 1 ? target : current
     );
 
     if (progress < 1) {
@@ -304,6 +285,7 @@ function animateNumber(node, targetValue, formatter) {
   node.__numberAnimationFrame =
     requestAnimationFrame(updateNumber);
 }
+
 
 
 /* ==========================================
