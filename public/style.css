@@ -3151,3 +3151,48 @@ body,
     transform: none !important;
   }
 }
+
+
+/* =========================================================
+   31. CINEMATIC LAYERING & ACCESSIBILITY FIX
+   Preserve all existing themes and components.
+========================================================= */
+
+body {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Keep cinematic background visible behind app content */
+.cinematic-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Keep all application content above the background */
+.app-container {
+  position: relative;
+  z-index: 1;
+}
+
+/* Better keyboard navigation */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Keep animations comfortable for reduced-motion users */
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-background *,
+  .cinematic-background *::before,
+  .cinematic-background *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
