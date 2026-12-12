@@ -2,13 +2,28 @@
 "use strict";
 
 /* ==========================================
-   AMAR HISABKHATA - PREMIUM ONLINE APP
-   Cloudflare Pages Functions + D1 API
+   MASTERMIND HISABPRO
+   PREMIUM ONLINE ACCOUNTING APP
+
+   Frontend:
+   Cloudflare Pages
+
+   Backend:
+   Cloudflare Pages Functions + D1
+
+   Existing API endpoints preserved.
+========================================== */
+
+
+/* ==========================================
+   APPLICATION STATE
 ========================================== */
 
 let people = [];
 let transactions = [];
+
 let currentPersonId = null;
+
 let isAdmin = false;
 let isLoading = false;
 let adminStatusChecked = false;
@@ -18,81 +33,174 @@ const API_BASE = "/api";
 
 const $ = id => document.getElementById(id);
 
-const money = value => new Intl.NumberFormat("en-BD", {
-  style: "currency",
-  currency: "BDT",
-  maximumFractionDigits: 2
-}).format(Number(value) || 0);
 
-function localDate() {
-  const d = new Date();
+/* ==========================================
+   BASIC UTILITIES
+========================================== */
 
-  return [
-    d.getFullYear(),
-    String(d.getMonth() + 1).padStart(2, "0"),
-    String(d.getDate()).padStart(2, "0")
-  ].join("-");
+function money(value) {
+  const amount = Number(value) || 0;
+
+  return new Intl.NumberFormat("en-BD", {
+    style: "currency",
+    currency: "BDT",
+    maximumFractionDigits: 2
+  }).format(amount);
 }
 
+
+function numberFormat(value) {
+  return new Intl.NumberFormat("en-BD").format(
+    Number(value) || 0
+  );
+}
+
+
+function localDate() {
+  const now = new Date();
+
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+
+function formatDate(value) {
+  if (!value) return "তারিখ নেই";
+
+  const date = new Date(`${value}T00:00:00`);
+
+  if (Number.isNaN(date.getTime())) {
+    return String(value);
+  }
+
+  return new Intl.DateTimeFormat("bn-BD", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  }).format(date);
+}
+
+
 function isValidDate(value) {
-  if (
-    typeof value !== "string" ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(value)
-  ) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) {
     return false;
   }
 
-  const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(year, month - 1, day);
+  const date = new Date(`${value}T00:00:00`);
 
-  return date.getFullYear() === year &&
-    date.getMonth() === month - 1 &&
-    date.getDate() === day;
+  return !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value;
 }
 
-function message(text) {
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    };
+
+    return entities[char];
+  });
+}
+
+
+function message(text, type = "info") {
+  if (typeof window.showMessage === "function") {
+    window.showMessage(text, type);
+    return;
+  }
+
   alert(text);
 }
 
-function element(tag, className = "", text = "") {
-  const el = document.createElement(tag);
 
-  if (className) el.className = className;
-  if (text !== undefined) el.textContent = text;
+function element(tag, className, text) {
+  const node = document.createElement(tag);
 
-  return el;
-}
-
-function button(text, className, callback) {
-  const el = element("button", className, text);
-
-  el.type = "button";
-  el.addEventListener("click", callback);
-
-  return el;
-}
-
-/* ==========================================
-   ADMIN PERMISSION GUARD
-========================================== */
-
-function requireAdmin() {
-  if (!adminStatusChecked) {
-    message("Admin Login যাচাই হচ্ছে। একটু পরে চেষ্টা করুন।");
-    return false;
+  if (className) {
+    node.className = className;
   }
 
-  if (!isAdmin) {
-    message("এই কাজের জন্য Admin Login প্রয়োজন।");
-    updateAdminUI();
-    return false;
+  if (text !== undefined && text !== null) {
+    node.textContent = String(text);
   }
 
-  return true;
+  return node;
 }
 
+
+function button(text, className, onClick) {
+  const node = element("button", className, text);
+
+  node.type = "button";
+
+  if (typeof onClick === "function") {
+    node.addEventListener("click", onClick);
+  }
+
+  return node;
+}
+
+
+function getPersonId(transaction) {
+  return transaction.personId ??
+    transaction.person_id ??
+    transaction.person ??
+    null;
+}
+
+
+function getPersonName(personId) {
+  const person = people.find(
+    item => String(item.id) === String(personId)
+  );
+
+  return person ? person.name : "অজানা ব্যক্তি";
+}
+
+
+function getTransactionType(transaction) {
+  return String(transaction.type || "").toLowerCase();
+}
+
+
+function isDeposit(transaction) {
+  return getTransactionType(transaction) === "deposit";
+}
+
+
+function isWithdraw(transaction) {
+  return getTransactionType(transaction) === "withdraw";
+}
+
+
+function transactionAmount(transaction) {
+  return Number(transaction.amount) || 0;
+}
+
+
+function sortTransactions(items) {
+  return [...items].sort((a, b) => {
+    const dateCompare = String(b.date || "").localeCompare(
+      String(a.date || "")
+    );
+
+    if (dateCompare !== 0) return dateCompare;
+
+    return Number(b.id || 0) - Number(a.id || 0);
+  });
+}
+
+
 /* ==========================================
-   API HELPER
+   API REQUEST SYSTEM
 ========================================== */
 
 async function apiRequest(path, options = {}) {
@@ -110,44 +218,59 @@ async function apiRequest(path, options = {}) {
     config.body = JSON.stringify(options.body);
   }
 
-  let response;
+  const response = await fetch(API_BASE + path, config);
+
+  let data = {};
 
   try {
-    response = await fetch(`${API_BASE}${path}`, config);
-  } catch (error) {
-    throw new Error(
-      "সার্ভারের সঙ্গে যোগাযোগ করা যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করুন।"
-    );
-  }
-
-  let result = {};
-
-  try {
-    result = await response.json();
+    data = await response.json();
   } catch {
-    result = {};
+    data = {};
   }
 
-  if (!response.ok) {
-    if (response.status === 401) {
+  if (response.status === 401) {
+    if (!path.includes("/admin/login")) {
       isAdmin = false;
-      adminStatusChecked = true;
       updateAdminUI();
     }
 
-    throw new Error(
-      result.error ||
-      result.message ||
-      `সার্ভার সমস্যা: ${response.status}`
+    const error = new Error(
+      data.error || "এই কাজের জন্য Admin Login প্রয়োজন।"
     );
+
+    error.status = 401;
+    throw error;
   }
 
-  return result;
+  if (!response.ok) {
+    const error = new Error(
+      data.error || data.message || "সার্ভারে সমস্যা হয়েছে।"
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
 }
 
+
 /* ==========================================
-   ADMIN WRITE REQUEST
+   ADMIN WRITE CONTROL
 ========================================== */
+
+function requireAdmin() {
+  if (!isAdmin) {
+    message("এই কাজের জন্য Admin Login প্রয়োজন।", "warning");
+
+    showPage("admin");
+
+    return false;
+  }
+
+  return true;
+}
+
 
 async function adminWriteRequest(path, options = {}) {
   if (!requireAdmin()) {
@@ -161,226 +284,124 @@ async function adminWriteRequest(path, options = {}) {
   writeInProgress = true;
 
   try {
-    // Server-side API authorization is still mandatory.
     return await apiRequest(path, options);
   } finally {
     writeInProgress = false;
   }
 }
 
-/* ==========================================
-   PREMIUM CARD STYLES
-========================================== */
-
-function addPremiumStyles() {
-  if ($("premiumAppStyles")) return;
-
-  const style = document.createElement("style");
-  style.id = "premiumAppStyles";
-
-  style.textContent = `
-    .person-metrics {
-      display:grid;
-      grid-template-columns:repeat(2,minmax(0,1fr));
-      gap:9px;
-      margin:14px 0;
-    }
-
-    .person-metric {
-      padding:11px;
-      border:1px solid var(--border);
-      border-radius:11px;
-      background:var(--surface-2);
-      min-width:0;
-    }
-
-    .person-metric small {
-      display:block;
-      color:var(--muted);
-      font-size:11px;
-      margin-bottom:5px;
-    }
-
-    .person-metric strong {
-      display:block;
-      font-size:14px;
-      overflow-wrap:anywhere;
-    }
-
-    .person-balance {
-      padding:12px;
-      border-radius:12px;
-      background:color-mix(in srgb,var(--primary) 12%,var(--surface));
-      border:1px solid var(--border);
-      margin:10px 0;
-    }
-
-    .person-balance small {
-      color:var(--muted);
-      display:block;
-    }
-
-    .person-balance strong {
-      display:block;
-      font-size:20px;
-      margin-top:4px;
-      overflow-wrap:anywhere;
-    }
-
-    .mini-progress {
-      height:7px;
-      border-radius:20px;
-      overflow:hidden;
-      background:var(--surface-3);
-      margin-top:9px;
-    }
-
-    .mini-progress span {
-      display:block;
-      height:100%;
-      border-radius:20px;
-      background:linear-gradient(90deg,var(--primary),var(--green));
-    }
-
-    .person-card {
-      min-width:0;
-    }
-
-    .person-card .person-actions button {
-      flex:1;
-    }
-
-    .person-item {
-      width:100%;
-      text-align:left;
-      cursor:pointer;
-    }
-
-    .dashboard-person-card {
-      cursor:pointer;
-    }
-
-    .negative-balance {
-      color:var(--red)!important;
-    }
-
-    .positive-balance {
-      color:var(--green)!important;
-    }
-
-    .empty-message {
-      grid-column:1/-1;
-    }
-
-    .online-status {
-      display:inline-flex;
-      align-items:center;
-      gap:7px;
-      color:var(--green);
-      font-size:12px;
-      margin:5px 0 12px;
-    }
-
-    .online-status::before {
-      content:"";
-      width:8px;
-      height:8px;
-      border-radius:50%;
-      background:var(--green);
-    }
-
-    .api-error {
-      padding:13px;
-      margin:12px 0;
-      border:1px solid var(--red);
-      border-radius:12px;
-      color:var(--red);
-      background:var(--surface-2);
-    }
-
-    .admin-label {
-      display:inline-block;
-      padding:5px 10px;
-      border-radius:8px;
-      background:color-mix(in srgb,var(--green) 15%,var(--surface));
-      color:var(--green);
-      font-size:12px;
-      margin-bottom:10px;
-    }
-
-    .loading-message {
-      color:var(--muted);
-      text-align:center;
-      padding:22px;
-    }
-  `;
-
-  document.head.appendChild(style);
-}
 
 /* ==========================================
-   NAVIGATION
+   PAGE NAVIGATION
 ========================================== */
 
-function showPage(name) {
+function showPage(pageName) {
+  const pageMap = {
+    dashboard: "dashboardPage",
+    people: "peoplePage",
+    transactions: "transactionsPage",
+    backup: "backupPage",
+    admin: "adminPage",
+    personDetails: "personDetailsPage"
+  };
+
+  const targetId = pageMap[pageName];
+
+  if (!targetId) return;
+
   document.querySelectorAll(".page").forEach(page => {
-    const active = page.id === `${name}Page`;
-
-    page.classList.toggle("active", active);
-    page.classList.toggle("hidden", !active);
+    page.classList.remove("active");
+    page.classList.add("hidden");
   });
 
-  document.querySelectorAll(".nav-btn").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.page === name);
+  const target = $(targetId);
+
+  if (target) {
+    target.classList.remove("hidden");
+    target.classList.add("active");
+  }
+
+  document.querySelectorAll(".nav-btn[data-page]").forEach(nav => {
+    nav.classList.toggle(
+      "active",
+      nav.dataset.page === pageName
+    );
   });
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (pageName === "people") {
+    renderPeople();
+  }
+
+  if (pageName === "transactions") {
+    renderTransactions();
+  }
+
+  if (pageName === "dashboard") {
+    renderDashboard();
+  }
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
+
 
 /* ==========================================
    ACCOUNT CALCULATIONS
 ========================================== */
 
-function getPerson(id) {
-  return people.find(p => Number(p.id) === Number(id));
-}
-
-function getPersonName(id) {
-  return getPerson(id)?.name || "অজানা ব্যক্তি";
-}
-
-function getPersonTransactions(id) {
-  return transactions.filter(
-    t => Number(t.personId) === Number(id)
+function calculatePerson(personId) {
+  const personTransactions = transactions.filter(
+    transaction =>
+      String(getPersonId(transaction)) === String(personId)
   );
-}
 
-function totalsOf(records) {
-  const deposit = records
-    .filter(t => t.type === "deposit")
-    .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+  let deposit = 0;
+  let withdraw = 0;
 
-  const withdraw = records
-    .filter(t => t.type === "withdraw")
-    .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+  personTransactions.forEach(transaction => {
+    if (isDeposit(transaction)) {
+      deposit += transactionAmount(transaction);
+    }
+
+    if (isWithdraw(transaction)) {
+      withdraw += transactionAmount(transaction);
+    }
+  });
 
   return {
     deposit,
     withdraw,
-    balance: deposit - withdraw
+    balance: deposit - withdraw,
+    count: personTransactions.length
   };
 }
 
-function balanceOf(records) {
-  return totalsOf(records).balance;
+
+function calculateTotals() {
+  let deposit = 0;
+  let withdraw = 0;
+
+  transactions.forEach(transaction => {
+    if (isDeposit(transaction)) {
+      deposit += transactionAmount(transaction);
+    }
+
+    if (isWithdraw(transaction)) {
+      withdraw += transactionAmount(transaction);
+    }
+  });
+
+  return {
+    deposit,
+    withdraw,
+    balance: deposit - withdraw,
+    people: people.length,
+    transactions: transactions.length
+  };
 }
 
-function latestFirst(records) {
-  return [...records].sort((a, b) =>
-    String(b.date || "").localeCompare(String(a.date || "")) ||
-    Number(b.id) - Number(a.id)
-  );
-}
 
 /* ==========================================
    ADMIN UI
@@ -402,40 +423,44 @@ function updateAdminUI() {
     item.hidden = !isAdmin;
   });
 
-  if ($("adminStatusText")) {
-    $("adminStatusText").textContent = isAdmin
-      ? "Admin access সক্রিয় আছে।"
-      : "Admin access বন্ধ।";
-  }
+  const statusText = $("adminStatusText");
 
-  renderPeople();
-  renderTransactions();
-  renderPersonDetails();
+  if (statusText) {
+    statusText.textContent = isAdmin
+      ? "Admin access সক্রিয় আছে।"
+      : "Admin access বন্ধ আছে।";
+  }
 }
 
-/* ==========================================
-   ADMIN STATUS
-========================================== */
 
 async function refreshAdminStatus() {
-  adminStatusChecked = false;
-  isAdmin = false;
-  updateAdminUI();
-
   try {
     const result = await apiRequest("/admin/status");
 
-    isAdmin = result.authenticated === true ||
-      result.isAdmin === true;
+    isAdmin = Boolean(
+      result.authenticated ??
+      result.isAdmin ??
+      result.admin
+    );
+
+    adminStatusChecked = true;
+
+    updateAdminUI();
+
+    return isAdmin;
 
   } catch (error) {
-    console.warn("Admin status check:", error.message);
+    console.error("Admin status error:", error);
+
     isAdmin = false;
-  } finally {
     adminStatusChecked = true;
+
     updateAdminUI();
+
+    return false;
   }
 }
+
 
 /* ==========================================
    ADMIN LOGIN
@@ -445,18 +470,23 @@ async function adminLogin(event) {
   event.preventDefault();
 
   const input = $("adminCodeInput");
-  const code = input?.value || "";
 
-  if (!code.trim()) {
-    message("Admin Code লিখুন।");
+  if (!input) return;
+
+  const code = input.value.trim();
+
+  if (!code) {
+    message("Admin Code লিখুন।", "warning");
     return;
   }
 
-  const submit = $("adminLoginForm")?.querySelector(
-    'button[type="submit"]'
-  );
+  const submitButton = event.submitter ||
+    $("adminLoginForm").querySelector('[type="submit"]');
 
-  if (submit) submit.disabled = true;
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = "যাচাই হচ্ছে...";
+  }
 
   try {
     await apiRequest("/admin/login", {
@@ -472,79 +502,86 @@ async function adminLogin(event) {
       throw new Error("Admin access যাচাই করা যায়নি।");
     }
 
-    message("Admin Login সফল হয়েছে।");
+    message("Admin Login সফল হয়েছে।", "success");
+
+    await loadData();
+
+    showPage("admin");
 
   } catch (error) {
-    console.error(error);
-    message(error.message || "Admin Login ব্যর্থ হয়েছে।");
+    message(error.message || "Login ব্যর্থ হয়েছে।", "error");
 
   } finally {
-    if (submit) submit.disabled = false;
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Admin Panel-এ প্রবেশ";
+    }
   }
 }
+
 
 /* ==========================================
    ADMIN LOGOUT
 ========================================== */
 
 async function adminLogout() {
-  if (!requireAdmin()) return;
-
-  if (!confirm("Admin Panel থেকে Logout করবেন?")) return;
-
   try {
     await apiRequest("/admin/logout", {
-      method: "POST",
-      body: {}
+      method: "POST"
     });
 
     isAdmin = false;
-    adminStatusChecked = true;
+
     updateAdminUI();
 
-    message("Admin Logout সফল হয়েছে।");
+    message("Admin Logout সম্পন্ন হয়েছে।", "success");
 
   } catch (error) {
-    console.error(error);
-    message(error.message || "Logout করা যায়নি।");
+    message(error.message || "Logout সম্পন্ন হয়নি।", "error");
   }
 }
+
 
 /* ==========================================
    PERSON SELECT OPTIONS
 ========================================== */
 
-function refreshPersonOptions() {
+function updatePersonOptions() {
   const select = $("transactionPerson");
+
   if (!select) return;
 
-  const oldValue = select.value;
-  select.replaceChildren();
+  const previousValue = select.value;
 
-  const placeholder = element(
-    "option",
-    "",
-    people.length
-      ? "ব্যক্তি নির্বাচন করুন"
-      : "আগে ব্যক্তি যোগ করুন"
-  );
+  select.innerHTML = "";
 
-  placeholder.value = "";
-  select.appendChild(placeholder);
+  const defaultOption = document.createElement("option");
+
+  defaultOption.value = "";
+  defaultOption.textContent = "ব্যক্তি নির্বাচন করুন";
+
+  select.appendChild(defaultOption);
 
   people.forEach(person => {
-    const option = element("option", "", person.name);
+    const option = document.createElement("option");
+
     option.value = person.id;
+    option.textContent = person.name;
+
     select.appendChild(option);
   });
 
-  if (people.some(p => String(p.id) === oldValue)) {
-    select.value = oldValue;
+  if (
+    previousValue &&
+    people.some(person => String(person.id) === String(previousValue))
+  ) {
+    select.value = previousValue;
   }
 }
 
+
 /* ==========================================
-   ADD PERSON - ADMIN ONLY
+   ADD PERSON
 ========================================== */
 
 async function addPerson(event) {
@@ -553,26 +590,11 @@ async function addPerson(event) {
   if (!requireAdmin()) return;
 
   const input = $("personNameInput");
-  if (!input) return;
 
   const name = input.value.trim();
 
   if (!name) {
-    message("ব্যক্তির নাম লিখুন।");
-    return;
-  }
-
-  if (name.length > 80) {
-    message("নাম ৮০ অক্ষরের মধ্যে লিখুন।");
-    return;
-  }
-
-  const duplicate = people.some(
-    p => p.name.trim().toLowerCase() === name.toLowerCase()
-  );
-
-  if (duplicate) {
-    message("এই নামটি আগে থেকেই আছে।");
+    message("ব্যক্তির নাম লিখুন।", "warning");
     return;
   }
 
@@ -586,101 +608,100 @@ async function addPerson(event) {
 
     await loadData();
 
-    message("নতুন ব্যক্তি সফলভাবে যোগ হয়েছে।");
+    message("নতুন ব্যক্তি যোগ হয়েছে।", "success");
 
   } catch (error) {
-    console.error(error);
-    message(error.message || "ব্যক্তি যোগ করা যায়নি।");
+    message(error.message || "ব্যক্তি যোগ করা যায়নি।", "error");
   }
 }
 
+
 /* ==========================================
-   EDIT PERSON - ADMIN ONLY
+   EDIT PERSON
 ========================================== */
 
-async function editPerson(id) {
+async function editPerson(personId) {
   if (!requireAdmin()) return;
 
-  const person = getPerson(id);
-  if (!person) return;
-
-  const answer = prompt("নতুন নাম লিখুন:", person.name);
-  if (answer === null) return;
-
-  const name = answer.trim();
-
-  if (!name || name.length > 80) {
-    message("নাম খালি রাখা যাবে না এবং ৮০ অক্ষরের মধ্যে হতে হবে।");
-    return;
-  }
-
-  const duplicate = people.some(p =>
-    Number(p.id) !== Number(id) &&
-    p.name.trim().toLowerCase() === name.toLowerCase()
+  const person = people.find(
+    item => String(item.id) === String(personId)
   );
 
-  if (duplicate) {
-    message("এই নামটি অন্য একজনের আছে।");
+  if (!person) return;
+
+  const newName = prompt("নতুন নাম লিখুন:", person.name);
+
+  if (newName === null) return;
+
+  const name = newName.trim();
+
+  if (!name) {
+    message("নাম খালি রাখা যাবে না।", "warning");
     return;
   }
 
   try {
-    await adminWriteRequest(`/people/${encodeURIComponent(id)}`, {
-      method: "PUT",
-      body: { name }
-    });
+    await adminWriteRequest(
+      `/people/${encodeURIComponent(personId)}`,
+      {
+        method: "PUT",
+        body: { name }
+      }
+    );
 
     await loadData();
 
-    message("ব্যক্তির নাম পরিবর্তন হয়েছে।");
+    message("ব্যক্তির নাম পরিবর্তন হয়েছে।", "success");
 
   } catch (error) {
-    console.error(error);
-    message(error.message || "নাম পরিবর্তন করা যায়নি।");
+    message(error.message || "নাম পরিবর্তন করা যায়নি।", "error");
   }
 }
 
+
 /* ==========================================
-   DELETE PERSON - ADMIN ONLY
+   DELETE PERSON
 ========================================== */
 
-async function deletePerson(id) {
+async function deletePerson(personId) {
   if (!requireAdmin()) return;
 
-  const person = getPerson(id);
+  const person = people.find(
+    item => String(item.id) === String(personId)
+  );
+
   if (!person) return;
 
-  const records = getPersonTransactions(id);
+  const confirmed = confirm(
+    `"${person.name}"-কে মুছে ফেলতে চান?\n\nএই ব্যক্তির সঙ্গে সম্পর্কিত লেনদেনও মুছে যেতে পারে।`
+  );
 
-  if (!confirm(
-    `"${person.name}"-কে মুছে ফেলতে চান?\n` +
-    `তাঁর ${records.length}টি লেনদেনও মুছে যাবে।`
-  )) return;
-
-  if (!confirm("এই কাজ ফেরত নেওয়া যাবে না। নিশ্চিত?")) return;
+  if (!confirmed) return;
 
   try {
-    await adminWriteRequest(`/people/${encodeURIComponent(id)}`, {
-      method: "DELETE"
-    });
+    await adminWriteRequest(
+      `/people/${encodeURIComponent(personId)}`,
+      {
+        method: "DELETE"
+      }
+    );
 
-    if (Number(currentPersonId) === Number(id)) {
+    if (String(currentPersonId) === String(personId)) {
       currentPersonId = null;
     }
 
     await loadData();
-    showPage("people");
 
-    message("ব্যক্তি ও তাঁর লেনদেন মুছে ফেলা হয়েছে।");
+    message("ব্যক্তি মুছে ফেলা হয়েছে।", "success");
 
   } catch (error) {
-    console.error(error);
-    message(error.message || "ব্যক্তি মুছতে সমস্যা হয়েছে।");
+    message(error.message || "ব্যক্তি মুছে ফেলা যায়নি।", "error");
   }
 }
 
+
 /* ==========================================
-   ADD TRANSACTION - ADMIN ONLY
+   ADD TRANSACTION
 ========================================== */
 
 async function addTransaction(event) {
@@ -688,34 +709,29 @@ async function addTransaction(event) {
 
   if (!requireAdmin()) return;
 
-  const personId = Number($("transactionPerson").value);
+  const personId = $("transactionPerson").value;
   const type = $("transactionType").value;
   const amount = Number($("transactionAmount").value);
   const date = $("transactionDate").value;
   const note = $("transactionNote").value.trim();
 
-  if (!getPerson(personId)) {
-    message("একজন ব্যক্তি নির্বাচন করুন।");
+  if (!personId) {
+    message("একজন ব্যক্তি নির্বাচন করুন।", "warning");
     return;
   }
 
   if (!["deposit", "withdraw"].includes(type)) {
-    message("লেনদেনের ধরন নির্বাচন করুন।");
+    message("সঠিক লেনদেনের ধরন নির্বাচন করুন।", "warning");
     return;
   }
 
   if (!Number.isFinite(amount) || amount <= 0) {
-    message("সঠিক টাকার পরিমাণ লিখুন।");
+    message("সঠিক টাকার পরিমাণ লিখুন।", "warning");
     return;
   }
 
   if (!isValidDate(date)) {
-    message("সঠিক তারিখ নির্বাচন করুন।");
-    return;
-  }
-
-  if (note.length > 200) {
-    message("বিবরণ ২০০ অক্ষরের মধ্যে লিখুন।");
+    message("সঠিক তারিখ নির্বাচন করুন।", "warning");
     return;
   }
 
@@ -733,20 +749,121 @@ async function addTransaction(event) {
 
     $("transactionAmount").value = "";
     $("transactionNote").value = "";
-    $("transactionDate").value = localDate();
 
     await loadData();
 
-    message("লেনদেন সফলভাবে সংরক্ষণ হয়েছে।");
+    message("লেনদেন সংরক্ষণ হয়েছে।", "success");
 
   } catch (error) {
-    console.error(error);
-    message(error.message || "লেনদেন সংরক্ষণ করা যায়নি।");
+    message(error.message || "লেনদেন সংরক্ষণ করা যায়নি।", "error");
   }
 }
 
+
 /* ==========================================
-   LOAD CLOUD DATA
+   EDIT TRANSACTION
+========================================== */
+
+async function editTransaction(transactionId) {
+  if (!requireAdmin()) return;
+
+  const transaction = transactions.find(
+    item => String(item.id) === String(transactionId)
+  );
+
+  if (!transaction) return;
+
+  const amountInput = prompt(
+    "নতুন টাকার পরিমাণ লিখুন:",
+    transaction.amount
+  );
+
+  if (amountInput === null) return;
+
+  const amount = Number(amountInput);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    message("সঠিক টাকার পরিমাণ লিখুন।", "warning");
+    return;
+  }
+
+  const dateInput = prompt(
+    "নতুন তারিখ লিখুন (YYYY-MM-DD):",
+    transaction.date
+  );
+
+  if (dateInput === null) return;
+
+  const date = dateInput.trim();
+
+  if (!isValidDate(date)) {
+    message("সঠিক তারিখ লিখুন।", "warning");
+    return;
+  }
+
+  const noteInput = prompt(
+    "লেনদেনের বিবরণ:",
+    transaction.note || ""
+  );
+
+  if (noteInput === null) return;
+
+  try {
+    await adminWriteRequest(
+      `/transactions/${encodeURIComponent(transactionId)}`,
+      {
+        method: "PUT",
+        body: {
+          amount,
+          date,
+          note: noteInput.trim()
+        }
+      }
+    );
+
+    await loadData();
+
+    message("লেনদেন আপডেট হয়েছে।", "success");
+
+  } catch (error) {
+    message(error.message || "লেনদেন আপডেট করা যায়নি।", "error");
+  }
+}
+
+
+/* ==========================================
+   DELETE TRANSACTION
+========================================== */
+
+async function deleteTransaction(transactionId) {
+  if (!requireAdmin()) return;
+
+  const confirmed = confirm(
+    "এই লেনদেনটি মুছে ফেলতে চান?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await adminWriteRequest(
+      `/transactions/${encodeURIComponent(transactionId)}`,
+      {
+        method: "DELETE"
+      }
+    );
+
+    await loadData();
+
+    message("লেনদেন মুছে ফেলা হয়েছে।", "success");
+
+  } catch (error) {
+    message(error.message || "লেনদেন মুছে ফেলা যায়নি।", "error");
+  }
+}
+
+
+/* ==========================================
+   LOAD DATA
 ========================================== */
 
 async function loadData() {
@@ -757,140 +874,125 @@ async function loadData() {
   try {
     const result = await apiRequest("/data");
 
-    if (
-      !Array.isArray(result.people) ||
-      !Array.isArray(result.transactions)
-    ) {
-      throw new Error("সার্ভার থেকে সঠিক ডেটা পাওয়া যায়নি।");
-    }
+    const data = result.data || result;
 
-    people = result.people;
-    transactions = result.transactions;
+    people = Array.isArray(data.people)
+      ? data.people
+      : [];
+
+    transactions = Array.isArray(data.transactions)
+      ? data.transactions
+      : [];
+
+    updatePersonOptions();
 
     renderDashboard();
     renderPeople();
     renderTransactions();
-    renderPersonDetails();
-    refreshPersonOptions();
+
+    if (currentPersonId !== null) {
+      const personExists = people.some(
+        item => String(item.id) === String(currentPersonId)
+      );
+
+      if (personExists) {
+        renderPersonDetails(currentPersonId);
+      } else {
+        currentPersonId = null;
+      }
+    }
+
+  } catch (error) {
+    console.error("Data loading error:", error);
+
+    message(
+      error.message || "ডেটা লোড করা যায়নি।",
+      "error"
+    );
 
   } finally {
     isLoading = false;
   }
 }
 
+
 /* ==========================================
-   PERSON SUMMARY CARD
+   PERSON CARD
 ========================================== */
 
 function createPersonCard(person, compact = false) {
-  const records = getPersonTransactions(person.id);
-  const totals = totalsOf(records);
+  const card = element("article", "person-card");
 
-  const card = element(
-    "article",
-    compact ? "person-card dashboard-person-card" : "person-card"
-  );
+  const stats = calculatePerson(person.id);
 
-  card.appendChild(element("h3", "", person.name));
-
-  const metrics = element("div", "person-metrics");
-
-  const depositBox = element("div", "person-metric");
-
-  depositBox.append(
-    element("small", "", "মোট জমা"),
-    element("strong", "positive-balance", money(totals.deposit))
-  );
-
-  const withdrawBox = element("div", "person-metric");
-
-  withdrawBox.append(
-    element("small", "", "মোট উত্তোলন"),
-    element("strong", "negative-balance", money(totals.withdraw))
-  );
-
-  metrics.append(depositBox, withdrawBox);
-  card.appendChild(metrics);
-
-  const balanceBox = element("div", "person-balance");
-
-  balanceBox.append(
-    element("small", "", "বর্তমান ব্যালেন্স"),
-    element(
-      "strong",
-      totals.balance < 0
-        ? "negative-balance"
-        : "positive-balance",
-      money(totals.balance)
-    )
-  );
-
-  card.appendChild(balanceBox);
-
-  const progress = element("div", "mini-progress");
-  const fill = element("span");
-
-  const percentage = totals.deposit > 0
-    ? Math.min(
-        100,
-        Math.max(0, totals.withdraw / totals.deposit * 100)
-      )
-    : 0;
-
-  fill.style.width = `${percentage}%`;
-
-  progress.appendChild(fill);
-  card.appendChild(progress);
+  const title = element("h3", "", person.name);
 
   const count = element(
-    "small",
+    "p",
     "",
-    `মোট লেনদেন: ${records.length}টি`
+    `মোট লেনদেন: ${numberFormat(stats.count)}`
   );
 
-  count.style.color = "var(--muted)";
-  card.appendChild(count);
+  const balance = element(
+    "div",
+    "person-balance",
+    money(stats.balance)
+  );
 
-  const actions = element("div", "person-actions");
+  const deposit = element(
+    "p",
+    "person-deposit",
+    `জমা: ${money(stats.deposit)}`
+  );
 
-  actions.appendChild(button(
-    "হিসাব দেখুন",
-    "",
-    () => openPerson(person.id)
-  ));
+  const withdraw = element(
+    "p",
+    "person-withdraw",
+    `উত্তোলন: ${money(stats.withdraw)}`
+  );
+
+  card.append(title, count, balance, deposit, withdraw);
+
+  card.addEventListener("click", event => {
+    if (event.target.closest("button")) return;
+
+    currentPersonId = person.id;
+
+    renderPersonDetails(person.id);
+
+    showPage("personDetails");
+  });
 
   if (!compact && isAdmin) {
-    actions.appendChild(button(
-      "নাম এডিট",
-      "",
-      () => editPerson(person.id)
-    ));
+    const actions = element("div", "person-actions");
 
-    actions.appendChild(button(
-      "ডিলিট",
-      "danger-button",
-      () => deletePerson(person.id)
-    ));
-  }
+    actions.append(
+      button("Edit", "secondary-action", () => {
+        editPerson(person.id);
+      }),
+      button("Delete", "danger-action", () => {
+        deletePerson(person.id);
+      })
+    );
 
-  card.appendChild(actions);
+    actions.style.display = "flex";
+    actions.style.flexWrap = "wrap";
+    actions.style.gap = "8px";
+    actions.style.marginTop = "14px";
 
-  if (compact) {
-    card.addEventListener("click", event => {
-      if (event.target.closest("button")) return;
-      openPerson(person.id);
-    });
+    card.appendChild(actions);
   }
 
   return card;
 }
+
 
 /* ==========================================
    DASHBOARD
 ========================================== */
 
 function renderDashboard() {
-  const totals = totalsOf(transactions);
+  const totals = calculateTotals();
 
   if ($("totalBalance")) {
     $("totalBalance").textContent = money(totals.balance);
@@ -905,439 +1007,479 @@ function renderDashboard() {
   }
 
   if ($("totalPeople")) {
-    $("totalPeople").textContent = people.length;
+    $("totalPeople").textContent = numberFormat(totals.people);
   }
 
   if ($("totalTransactions")) {
-    $("totalTransactions").textContent = transactions.length;
+    $("totalTransactions").textContent = numberFormat(
+      totals.transactions
+    );
   }
 
-  const recent = $("recentTransactions");
-
-  if (recent) {
-    recent.replaceChildren();
-
-    const latest = latestFirst(transactions).slice(0, 8);
-
-    if (!latest.length) {
-      recent.appendChild(
-        element("p", "empty-message", "এখনো কোনো লেনদেন নেই।")
-      );
-    } else {
-      latest.forEach(t => {
-        recent.appendChild(transactionCard(t));
-      });
-    }
-  }
-
-  const recentPeople = $("recentPeople");
-
-  if (recentPeople) {
-    recentPeople.replaceChildren();
-
-    if (!people.length) {
-      recentPeople.appendChild(
-        element("p", "empty-message", "এখনো কোনো ব্যক্তি যোগ করা হয়নি।")
-      );
-    } else {
-      people.forEach(person => {
-        recentPeople.appendChild(createPersonCard(person, true));
-      });
-    }
-  }
+  renderRecentTransactions();
+  renderRecentPeople();
 }
+
+
+function renderRecentPeople() {
+  const container = $("recentPeople");
+
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  if (!people.length) {
+    container.appendChild(
+      element("p", "empty-message", "এখনো কোনো ব্যক্তি যোগ করা হয়নি।")
+    );
+
+    return;
+  }
+
+  people.slice(0, 4).forEach(person => {
+    container.appendChild(createPersonCard(person, true));
+  });
+}
+
+
+function renderRecentTransactions() {
+  const container = $("recentTransactions");
+
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  const recent = sortTransactions(transactions).slice(0, 5);
+
+  if (!recent.length) {
+    container.appendChild(
+      element("p", "empty-message", "এখনো কোনো লেনদেন নেই।")
+    );
+
+    return;
+  }
+
+  recent.forEach(transaction => {
+    container.appendChild(
+      createTransactionCard(transaction, false)
+    );
+  });
+}
+
 
 /* ==========================================
    PEOPLE PAGE
 ========================================== */
 
 function renderPeople() {
-  const list = $("peopleList");
-  if (!list) return;
+  const container = $("peopleList");
 
-  list.replaceChildren();
+  if (!container) return;
 
-  const search = ($("peopleSearch")?.value || "")
-    .trim()
-    .toLowerCase();
+  container.innerHTML = "";
+
+  const search = $("peopleSearch");
+
+  const query = search
+    ? search.value.trim().toLowerCase()
+    : "";
 
   const filtered = people.filter(person =>
-    String(person.name || "").toLowerCase().includes(search)
+    String(person.name || "").toLowerCase().includes(query)
   );
 
   if (!filtered.length) {
-    list.appendChild(
+    container.appendChild(
       element("p", "empty-message", "কোনো ব্যক্তি পাওয়া যায়নি।")
     );
+
     return;
   }
 
   filtered.forEach(person => {
-    list.appendChild(createPersonCard(person, false));
+    container.appendChild(createPersonCard(person));
   });
 }
+
 
 /* ==========================================
    TRANSACTION CARD
 ========================================== */
 
-function transactionCard(t) {
-  const deposit = t.type === "deposit";
-
+function createTransactionCard(transaction, allowActions = true) {
   const card = element("article", "transaction-card");
 
-  const title = element(
-    "strong",
-    "",
-    `${getPersonName(t.personId)} — ${deposit ? "জমা" : "উত্তোলন"}`
+  const left = element("div", "transaction-info");
+
+  const personName = getPersonName(
+    getPersonId(transaction)
   );
+
+  const title = element("h4", "", personName);
+
+  const typeText = isDeposit(transaction)
+    ? "জমা"
+    : isWithdraw(transaction)
+      ? "উত্তোলন"
+      : "অন্যান্য";
+
+  const details = element(
+    "p",
+    "",
+    `${typeText} · ${formatDate(transaction.date)}`
+  );
+
+  const note = element(
+    "p",
+    "",
+    transaction.note || "কোনো বিবরণ নেই"
+  );
+
+  left.append(title, details, note);
+
+  const right = element("div", "transaction-right");
+
+  const amountClass = isDeposit(transaction)
+    ? "amount deposit"
+    : "amount withdraw";
 
   const amount = element(
-    "p",
-    deposit ? "deposit" : "withdraw",
-    `${deposit ? "+" : "−"} ${money(t.amount)}`
+    "div",
+    amountClass,
+    `${isDeposit(transaction) ? "+" : isWithdraw(transaction) ? "−" : ""}${money(transactionAmount(transaction))}`
   );
 
-  const date = element("small", "", t.date || "");
+  right.appendChild(amount);
 
-  card.append(title, amount, date);
-
-  if (t.note) {
-    card.appendChild(element("p", "", t.note));
-  }
-
-  if (isAdmin) {
+  if (allowActions && isAdmin) {
     const actions = element("div", "transaction-actions");
 
-    actions.appendChild(button(
-      "এডিট",
-      "",
-      () => editTransaction(t.id)
-    ));
+    actions.style.display = "flex";
+    actions.style.gap = "6px";
+    actions.style.marginTop = "8px";
+    actions.style.flexWrap = "wrap";
 
-    actions.appendChild(button(
-      "ডিলিট",
-      "danger-button",
-      () => deleteTransaction(t.id)
-    ));
+    actions.append(
+      button("Edit", "secondary-action", () => {
+        editTransaction(transaction.id);
+      }),
+      button("Delete", "danger-action", () => {
+        deleteTransaction(transaction.id);
+      })
+    );
 
-    card.appendChild(actions);
+    right.appendChild(actions);
   }
+
+  card.append(left, right);
 
   return card;
 }
 
+
 /* ==========================================
-   TRANSACTION LIST AND FILTER
+   TRANSACTIONS PAGE
 ========================================== */
 
 function renderTransactions() {
-  const list = $("transactionList");
-  if (!list) return;
+  const container = $("transactionList");
 
-  list.replaceChildren();
+  if (!container) return;
 
-  const search = ($("transactionSearch")?.value || "")
-    .trim()
-    .toLowerCase();
+  container.innerHTML = "";
 
-  const filter = $("transactionFilter")?.value || "all";
+  const search = $("transactionSearch");
+  const filter = $("transactionFilter");
 
-  const filtered = latestFirst(transactions).filter(t => {
-    const name = getPersonName(t.personId).toLowerCase();
-    const note = String(t.note || "").toLowerCase();
+  const query = search
+    ? search.value.trim().toLowerCase()
+    : "";
 
-    const matchesSearch =
-      name.includes(search) || note.includes(search);
+  const typeFilter = filter
+    ? filter.value
+    : "all";
 
-    const matchesFilter =
-      filter === "all" || t.type === filter;
+  let filtered = sortTransactions(transactions);
 
-    return matchesSearch && matchesFilter;
-  });
+  if (typeFilter !== "all") {
+    filtered = filtered.filter(
+      transaction => getTransactionType(transaction) === typeFilter
+    );
+  }
+
+  if (query) {
+    filtered = filtered.filter(transaction => {
+      const personName = getPersonName(
+        getPersonId(transaction)
+      ).toLowerCase();
+
+      const note = String(
+        transaction.note || ""
+      ).toLowerCase();
+
+      return personName.includes(query) ||
+        note.includes(query) ||
+        String(transaction.date || "").includes(query);
+    });
+  }
 
   if (!filtered.length) {
-    list.appendChild(
+    container.appendChild(
       element("p", "empty-message", "কোনো লেনদেন পাওয়া যায়নি।")
     );
+
     return;
   }
 
-  filtered.forEach(t => {
-    list.appendChild(transactionCard(t));
+  filtered.forEach(transaction => {
+    container.appendChild(
+      createTransactionCard(transaction)
+    );
   });
 }
+
 
 /* ==========================================
    PERSON DETAILS
 ========================================== */
 
-function openPerson(id) {
-  currentPersonId = Number(id);
-  renderPersonDetails();
-  showPage("personDetails");
-}
-
-function renderPersonDetails() {
+function renderPersonDetails(personId) {
   const container = $("personDetails");
 
-  if (!container || currentPersonId === null) return;
+  if (!container) return;
 
-  const person = getPerson(currentPersonId);
+  container.innerHTML = "";
+
+  const person = people.find(
+    item => String(item.id) === String(personId)
+  );
 
   if (!person) {
-    container.textContent = "ব্যক্তিকে পাওয়া যায়নি।";
+    container.appendChild(
+      element("p", "empty-message", "ব্যক্তির হিসাব পাওয়া যায়নি।")
+    );
+
     return;
   }
 
-  container.replaceChildren();
+  const stats = calculatePerson(personId);
 
-  const records = latestFirst(getPersonTransactions(person.id));
-  const totals = totalsOf(records);
+  const heading = element("div", "person-detail-heading");
 
-  container.appendChild(element("h2", "", person.name));
+  const name = element("h2", "", person.name);
 
-  const summary = element("div", "person-metrics");
+  const totalBalance = element(
+    "h3",
+    "person-detail-balance",
+    money(stats.balance)
+  );
 
-  [
-    ["মোট জমা", totals.deposit, "positive-balance"],
-    ["মোট উত্তোলন", totals.withdraw, "negative-balance"],
-    ["বর্তমান ব্যালেন্স", totals.balance, ""]
-  ].forEach(([label, value, cls]) => {
-    const box = element("div", "person-metric");
+  const summary = element("div", "person-summary");
 
-    box.append(
-      element("small", "", label),
-      element("strong", cls, money(value))
-    );
+  summary.style.display = "grid";
+  summary.style.gridTemplateColumns = "repeat(auto-fit, minmax(130px, 1fr))";
+  summary.style.gap = "10px";
+  summary.style.margin = "18px 0";
 
-    summary.appendChild(box);
+  const depositBox = element("div", "person-summary-item");
+  depositBox.append(
+    element("p", "", "মোট জমা"),
+    element("h3", "", money(stats.deposit))
+  );
+
+  const withdrawBox = element("div", "person-summary-item");
+  withdrawBox.append(
+    element("p", "", "মোট উত্তোলন"),
+    element("h3", "", money(stats.withdraw))
+  );
+
+  const countBox = element("div", "person-summary-item");
+  countBox.append(
+    element("p", "", "মোট লেনদেন"),
+    element("h3", "", numberFormat(stats.count))
+  );
+
+  [depositBox, withdrawBox, countBox].forEach(box => {
+    box.style.padding = "13px";
+    box.style.background = "var(--surface-solid)";
+    box.style.border = "1px solid var(--border)";
+    box.style.borderRadius = "13px";
   });
 
-  container.appendChild(summary);
+  summary.append(depositBox, withdrawBox, countBox);
 
-  const actions = element("div", "person-actions");
+  heading.append(name, totalBalance);
 
-  if (isAdmin) {
-    actions.appendChild(button(
-      "নতুন লেনদেন",
-      "",
-      () => {
-        showPage("dashboard");
-        $("transactionPerson").value = String(person.id);
-        $("transactionAmount").focus();
-      }
-    ));
-  }
+  container.append(heading, summary);
 
   if (isAdmin) {
-    actions.appendChild(button(
-      "নাম এডিট",
-      "",
-      () => editPerson(person.id)
-    ));
+    const actions = element("div", "person-detail-actions");
 
-    actions.appendChild(button(
-      "ব্যক্তি ডিলিট",
-      "danger-button",
-      () => deletePerson(person.id)
-    ));
+    actions.style.display = "flex";
+    actions.style.flexWrap = "wrap";
+    actions.style.gap = "9px";
+    actions.style.marginBottom = "20px";
+
+    actions.append(
+      button("নাম পরিবর্তন", "secondary-action", () => {
+        editPerson(personId);
+      }),
+      button("ব্যক্তি মুছুন", "danger-action", () => {
+        deletePerson(personId);
+      })
+    );
+
+    container.appendChild(actions);
   }
 
-  container.appendChild(actions);
-  container.appendChild(element("h3", "", "লেনদেনের ইতিহাস"));
+  const historyHeading = element(
+    "h3",
+    "",
+    "লেনদেনের ইতিহাস"
+  );
 
-  if (!records.length) {
+  historyHeading.style.marginBottom = "12px";
+
+  container.appendChild(historyHeading);
+
+  const history = sortTransactions(
+    transactions.filter(
+      transaction =>
+        String(getPersonId(transaction)) === String(personId)
+    )
+  );
+
+  if (!history.length) {
     container.appendChild(
       element("p", "empty-message", "এই ব্যক্তির কোনো লেনদেন নেই।")
     );
-  } else {
-    records.forEach(t => {
-      container.appendChild(transactionCard(t));
-    });
+
+    return;
   }
+
+  const list = element("div", "record-list");
+
+  history.forEach(transaction => {
+    list.appendChild(
+      createTransactionCard(transaction)
+    );
+  });
+
+  container.appendChild(list);
 }
 
+
 /* ==========================================
-   EDIT TRANSACTION - ADMIN ONLY
+   DOWNLOAD FILE
 ========================================== */
 
-async function editTransaction(id) {
-  if (!requireAdmin()) return;
-
-  const t = transactions.find(
-    item => Number(item.id) === Number(id)
+function downloadFile(content, filename, mimeType) {
+  const blob = new Blob(
+    [content],
+    { type: mimeType }
   );
 
-  if (!t) return;
-
-  const amountText = prompt("নতুন টাকার পরিমাণ লিখুন:", t.amount);
-  if (amountText === null) return;
-
-  const amount = Number(amountText);
-
-  if (!Number.isFinite(amount) || amount <= 0) {
-    message("সঠিক টাকার পরিমাণ লিখুন।");
-    return;
-  }
-
-  const date = prompt("তারিখ লিখুন (YYYY-MM-DD):", t.date);
-  if (date === null) return;
-
-  if (!isValidDate(date)) {
-    message("সঠিক তারিখ লিখুন।");
-    return;
-  }
-
-  const note = prompt("বিবরণ লিখুন:", t.note || "");
-  if (note === null) return;
-
-  if (note.length > 200) {
-    message("বিবরণ ২০০ অক্ষরের মধ্যে লিখুন।");
-    return;
-  }
-
-  try {
-    await adminWriteRequest(
-      `/transactions/${encodeURIComponent(id)}`,
-      {
-        method: "PUT",
-        body: { amount, date, note }
-      }
-    );
-
-    await loadData();
-
-    message("লেনদেন আপডেট হয়েছে।");
-
-  } catch (error) {
-    console.error(error);
-    message(error.message || "লেনদেন আপডেট করা যায়নি।");
-  }
-}
-
-/* ==========================================
-   DELETE TRANSACTION - ADMIN ONLY
-========================================== */
-
-async function deleteTransaction(id) {
-  if (!requireAdmin()) return;
-
-  if (!confirm("এই লেনদেনটি মুছে ফেলতে চান?")) return;
-
-  try {
-    await adminWriteRequest(
-      `/transactions/${encodeURIComponent(id)}`,
-      { method: "DELETE" }
-    );
-
-    await loadData();
-
-    message("লেনদেন মুছে ফেলা হয়েছে।");
-
-  } catch (error) {
-    console.error(error);
-    message(error.message || "লেনদেন মুছতে সমস্যা হয়েছে।");
-  }
-}
-
-/* ==========================================
-   DOWNLOAD HELPER
-========================================== */
-
-function downloadFile(filename, content, type) {
-  const blob = new Blob([content], { type });
   const url = URL.createObjectURL(blob);
 
   const link = document.createElement("a");
+
   link.href = url;
   link.download = filename;
 
   document.body.appendChild(link);
+
   link.click();
   link.remove();
 
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  URL.revokeObjectURL(url);
 }
+
 
 /* ==========================================
    BACKUP EXPORT
 ========================================== */
 
-function exportBackup() {
-  const data = {
-    app: "Amar Hisab Khata",
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    people,
-    transactions
-  };
+async function exportBackup() {
+  try {
+    const result = await apiRequest("/data");
 
-  downloadFile(
-    `amar-hisab-backup-${localDate()}.json`,
-    JSON.stringify(data, null, 2),
-    "application/json"
-  );
+    const data = result.data || result;
+
+    const backup = {
+      app: "MasterMind HisabPro",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      people: Array.isArray(data.people) ? data.people : [],
+      transactions: Array.isArray(data.transactions)
+        ? data.transactions
+        : []
+    };
+
+    downloadFile(
+      JSON.stringify(backup, null, 2),
+      `MasterMind-HisabPro-Backup-${localDate()}.json`,
+      "application/json;charset=utf-8"
+    );
+
+    message("Backup ডাউনলোড হয়েছে।", "success");
+
+  } catch (error) {
+    message(error.message || "Backup তৈরি করা যায়নি।", "error");
+  }
 }
+
 
 /* ==========================================
    BACKUP VALIDATION
 ========================================== */
 
-function validateBackup(backup) {
-  if (
-    !backup ||
-    !Array.isArray(backup.people) ||
-    !Array.isArray(backup.transactions)
-  ) {
-    throw new Error("Invalid backup format");
+function validateBackup(data) {
+  if (!data || typeof data !== "object") {
+    throw new Error("সঠিক Backup ফাইল নয়।");
   }
 
-  const personIds = new Set();
+  if (!Array.isArray(data.people)) {
+    throw new Error("Backup-এ People তালিকা পাওয়া যায়নি।");
+  }
 
-  for (const person of backup.people) {
+  if (!Array.isArray(data.transactions)) {
+    throw new Error("Backup-এ Transactions তালিকা পাওয়া যায়নি।");
+  }
+
+  if (data.people.length > 100000 ||
+      data.transactions.length > 500000) {
+    throw new Error("Backup ফাইলের আকার অনুমোদিত সীমার বাইরে।");
+  }
+
+  data.people.forEach(person => {
+    if (!person || typeof person.name !== "string" ||
+        !person.name.trim()) {
+      throw new Error("Backup-এ ভুল ব্যক্তির তথ্য রয়েছে।");
+    }
+  });
+
+  data.transactions.forEach(transaction => {
+    const amount = Number(transaction?.amount);
+
     if (
-      !person ||
-      !Number.isSafeInteger(Number(person.id)) ||
-      Number(person.id) <= 0 ||
-      typeof person.name !== "string" ||
-      !person.name.trim() ||
-      person.name.length > 80
+      !transaction ||
+      !Number.isFinite(amount) ||
+      amount <= 0 ||
+      !["deposit", "withdraw"].includes(
+        String(transaction.type || "").toLowerCase()
+      ) ||
+      !isValidDate(transaction.date)
     ) {
-      throw new Error("Invalid person record");
+      throw new Error("Backup-এ ভুল লেনদেনের তথ্য রয়েছে।");
     }
-
-    const id = String(person.id);
-
-    if (personIds.has(id)) {
-      throw new Error("Duplicate person ID");
-    }
-
-    personIds.add(id);
-  }
-
-  for (const t of backup.transactions) {
-    if (
-      !t ||
-      !Number.isSafeInteger(Number(t.id)) ||
-      Number(t.id) <= 0 ||
-      !Number.isSafeInteger(Number(t.personId)) ||
-      !personIds.has(String(t.personId)) ||
-      !["deposit", "withdraw"].includes(t.type) ||
-      !Number.isFinite(Number(t.amount)) ||
-      Number(t.amount) <= 0 ||
-      !isValidDate(t.date) ||
-      String(t.note || "").length > 200
-    ) {
-      throw new Error("Invalid transaction record");
-    }
-  }
+  });
 
   return true;
 }
 
+
 /* ==========================================
-   BACKUP IMPORT - ADMIN ONLY
+   BACKUP IMPORT
 ========================================== */
 
 async function importBackup(file) {
@@ -1345,15 +1487,23 @@ async function importBackup(file) {
 
   if (!file) return;
 
+  if (file.size > 20 * 1024 * 1024) {
+    message("Backup ফাইল ২০ MB-এর বেশি হতে পারবে না।", "warning");
+    return;
+  }
+
   try {
-    const backup = JSON.parse(await file.text());
+    const text = await file.text();
+
+    const backup = JSON.parse(text);
 
     validateBackup(backup);
 
-    if (!confirm(
-      "বর্তমান হিসাবের জায়গায় ব্যাকআপ ইমপোর্ট করবেন?\n" +
-      "আগে বর্তমান হিসাবের JSON Backup ডাউনলোড করে রাখুন।"
-    )) return;
+    const confirmed = confirm(
+      `Backup Import করতে চান?\n\nব্যক্তি: ${backup.people.length}\nলেনদেন: ${backup.transactions.length}\n\nবর্তমান ডেটা পরিবর্তিত হতে পারে। আগে বর্তমান ডেটার Backup রাখুন।`
+    );
+
+    if (!confirmed) return;
 
     await adminWriteRequest("/admin/backup/import", {
       method: "POST",
@@ -1363,68 +1513,109 @@ async function importBackup(file) {
       }
     });
 
-    currentPersonId = null;
-
     await loadData();
-    showPage("dashboard");
 
-    message("ব্যাকআপ ইমপোর্ট সম্পন্ন হয়েছে।");
+    message("Backup Import সম্পন্ন হয়েছে।", "success");
 
   } catch (error) {
-    console.error("Backup import error:", error);
-
     message(
-      error.message ||
-      "ব্যাকআপ ফাইলটি সঠিক নয় অথবা ইমপোর্ট করা যায়নি।"
+      error.message || "Backup Import করা যায়নি।",
+      "error"
     );
+
+  } finally {
+    const input = $("backupFile");
+
+    if (input) input.value = "";
   }
 }
+
 
 /* ==========================================
    CSV EXPORT
 ========================================== */
 
-function exportCSV() {
-  const rows = [
-    ["তারিখ", "ব্যক্তি", "ধরন", "টাকার পরিমাণ", "বিবরণ"]
-  ];
+function csvEscape(value) {
+  const text = String(value ?? "");
 
-  transactions.forEach(t => {
-    rows.push([
-      t.date || "",
-      getPersonName(t.personId),
-      t.type === "deposit" ? "জমা" : "উত্তোলন",
-      t.amount,
-      t.note || ""
-    ]);
-  });
-
-  const csv = "\uFEFF" + rows.map(row =>
-    row.map(value =>
-      `"${String(value).replace(/"/g, '""')}"`
-    ).join(",")
-  ).join("\n");
-
-  downloadFile(
-    `amar-hisab-${localDate()}.csv`,
-    csv,
-    "text/csv;charset=utf-8"
-  );
+  return `"${text.replace(/"/g, '""')}"`;
 }
 
+
+async function exportCSV() {
+  try {
+    const result = await apiRequest("/data");
+
+    const data = result.data || result;
+
+    const exportPeople = Array.isArray(data.people)
+      ? data.people
+      : [];
+
+    const exportTransactions = Array.isArray(data.transactions)
+      ? data.transactions
+      : [];
+
+    const rows = [
+      [
+        "Person",
+        "Type",
+        "Amount",
+        "Date",
+        "Note"
+      ]
+    ];
+
+    exportTransactions.forEach(transaction => {
+      const person = exportPeople.find(
+        item => String(item.id) === String(getPersonId(transaction))
+      );
+
+      rows.push([
+        person?.name || "Unknown",
+        getTransactionType(transaction),
+        transaction.amount,
+        transaction.date,
+        transaction.note || ""
+      ]);
+    });
+
+    const csv = "\uFEFF" + rows.map(row =>
+      row.map(csvEscape).join(",")
+    ).join("\r\n");
+
+    downloadFile(
+      csv,
+      `MasterMind-HisabPro-Report-${localDate()}.csv`,
+      "text/csv;charset=utf-8"
+    );
+
+    message("CSV রিপোর্ট ডাউনলোড হয়েছে।", "success");
+
+  } catch (error) {
+    message(error.message || "CSV তৈরি করা যায়নি।", "error");
+  }
+}
+
+
 /* ==========================================
-   CLEAR ALL DATA - ADMIN ONLY
+   CLEAR ALL DATA
 ========================================== */
 
 async function clearData() {
   if (!requireAdmin()) return;
 
-  if (!confirm("সব হিসাব মুছে ফেলতে চান?")) return;
+  const firstConfirm = confirm(
+    "সতর্কতা!\n\nআপনি কি সত্যিই সব ব্যক্তি ও লেনদেন মুছে ফেলতে চান?"
+  );
 
-  if (!confirm(
-    "এই কাজ ফেরত নেওয়া যাবে না।\n" +
-    "আগে JSON Backup নিয়েছেন কি? নিশ্চিত করুন।"
-  )) return;
+  if (!firstConfirm) return;
+
+  const secondConfirm = confirm(
+    "এই কাজের ফলে হিসাবের তথ্য মুছে যেতে পারে। Backup রাখা আছে কি?"
+  );
+
+  if (!secondConfirm) return;
 
   try {
     await adminWriteRequest("/admin/data", {
@@ -1434,86 +1625,153 @@ async function clearData() {
     currentPersonId = null;
 
     await loadData();
-    showPage("dashboard");
 
-    message("সব তথ্য মুছে ফেলা হয়েছে।");
+    message("সব ডেটা মুছে ফেলা হয়েছে।", "success");
 
   } catch (error) {
-    console.error(error);
-    message(error.message || "ডেটা মুছতে সমস্যা হয়েছে।");
+    message(error.message || "ডেটা মুছে ফেলা যায়নি।", "error");
   }
 }
+
+
+/* ==========================================
+   QUICK ACTIONS
+========================================== */
+
+function focusPersonForm() {
+  if (!requireAdmin()) return;
+
+  showPage("dashboard");
+
+  setTimeout(() => {
+    $("personNameInput")?.focus();
+  }, 100);
+}
+
+
+function focusTransactionForm() {
+  if (!requireAdmin()) return;
+
+  showPage("dashboard");
+
+  setTimeout(() => {
+    $("transactionPerson")?.focus();
+  }, 100);
+}
+
 
 /* ==========================================
    EVENT SETUP
 ========================================== */
 
 function setupEvents() {
-  document.querySelectorAll("[data-page]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      showPage(btn.dataset.page);
+
+  /* Navigation */
+
+  document.querySelectorAll("[data-page]").forEach(item => {
+    item.addEventListener("click", () => {
+      const page = item.dataset.page;
+
+      if (page) showPage(page);
     });
   });
 
-  $("personForm")?.addEventListener("submit", addPerson);
+
+  /* Person form */
+
+  $("personForm")?.addEventListener(
+    "submit",
+    addPerson
+  );
+
+
+  /* Transaction form */
 
   $("transactionForm")?.addEventListener(
     "submit",
     addTransaction
   );
 
+
+  /* Admin login */
+
   $("adminLoginForm")?.addEventListener(
     "submit",
     adminLogin
   );
+
+
+  /* Admin logout */
 
   $("adminLogoutBtn")?.addEventListener(
     "click",
     adminLogout
   );
 
-  $("addPersonBtn")?.addEventListener("click", () => {
-    if (!requireAdmin()) return;
 
-    showPage("dashboard");
-    $("personNameInput")?.focus();
-  });
+  /* People search */
 
-  $("peopleAddBtn")?.addEventListener("click", () => {
-    if (!requireAdmin()) return;
+  $("peopleSearch")?.addEventListener(
+    "input",
+    renderPeople
+  );
 
-    showPage("dashboard");
-    $("personNameInput")?.focus();
-  });
 
-  $("addTransactionBtn")?.addEventListener("click", () => {
-    if (!requireAdmin()) return;
-
-    showPage("dashboard");
-    $("transactionAmount")?.focus();
-  });
-
-  $("peopleSearch")?.addEventListener("input", renderPeople);
+  /* Transaction search */
 
   $("transactionSearch")?.addEventListener(
     "input",
     renderTransactions
   );
 
+
+  /* Transaction filter */
+
   $("transactionFilter")?.addEventListener(
     "change",
     renderTransactions
   );
+
+
+  /* Add person button */
+
+  $("peopleAddBtn")?.addEventListener(
+    "click",
+    focusPersonForm
+  );
+
+
+  $("addPersonBtn")?.addEventListener(
+    "click",
+    focusPersonForm
+  );
+
+
+  /* Add transaction button */
+
+  $("addTransactionBtn")?.addEventListener(
+    "click",
+    focusTransactionForm
+  );
+
+
+  /* Back to people */
 
   $("backToPeople")?.addEventListener("click", () => {
     currentPersonId = null;
     showPage("people");
   });
 
+
+  /* Backup export */
+
   $("exportBackupBtn")?.addEventListener(
     "click",
     exportBackup
   );
+
+
+  /* Backup import button */
 
   $("importBackupBtn")?.addEventListener("click", () => {
     if (!requireAdmin()) return;
@@ -1521,69 +1779,217 @@ function setupEvents() {
     $("backupFile")?.click();
   });
 
+
+  /* Backup file input */
+
   $("backupFile")?.addEventListener("change", event => {
-    importBackup(event.target.files[0]);
-    event.target.value = "";
+    const file = event.target.files?.[0];
+
+    if (file) {
+      importBackup(file);
+    }
   });
 
-  $("exportCSVBtn")?.addEventListener("click", exportCSV);
 
-  $("clearDataBtn")?.addEventListener("click", clearData);
+  /* CSV export */
+
+  $("exportCSVBtn")?.addEventListener(
+    "click",
+    exportCSV
+  );
+
+
+  /* Clear data */
+
+  $("clearDataBtn")?.addEventListener(
+    "click",
+    clearData
+  );
+
+
+  /* Keyboard shortcut: Escape closes nothing,
+     but returns from person details to people. */
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      const detailsPage = $("personDetailsPage");
+
+      if (detailsPage &&
+          !detailsPage.classList.contains("hidden")) {
+        currentPersonId = null;
+        showPage("people");
+      }
+    }
+  });
+
 }
+
+
+/* ==========================================
+   PREMIUM UI HELPERS
+========================================== */
+
+function addPremiumStyles() {
+  if ($("premiumRuntimeStyles")) return;
+
+  const style = document.createElement("style");
+
+  style.id = "premiumRuntimeStyles";
+
+  style.textContent = `
+    .person-summary-item p {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .person-summary-item h3 {
+      margin-top: 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .person-detail-heading h2 {
+      font-size: 25px;
+      overflow-wrap: anywhere;
+    }
+
+    .person-detail-balance {
+      margin-top: 9px;
+      color: var(--accent);
+      font-family: Inter, sans-serif;
+      font-size: 26px;
+      overflow-wrap: anywhere;
+    }
+
+    .person-actions button,
+    .transaction-actions button,
+    .person-detail-actions button {
+      font-size: 12px;
+      padding: 7px 11px;
+    }
+
+    .danger-action {
+      color: white;
+      background: var(--danger);
+      border: 0;
+      border-radius: 10px;
+    }
+
+    .danger-action:hover {
+      filter: brightness(1.1);
+    }
+
+    .person-deposit {
+      color: var(--success) !important;
+    }
+
+    .person-withdraw {
+      color: var(--danger) !important;
+    }
+
+    .transaction-info {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .transaction-right {
+      flex-shrink: 0;
+      text-align: right;
+    }
+
+    .person-card {
+      animation: fadeUp .35s ease both;
+    }
+
+    .transaction-card {
+      animation: fadeUp .3s ease both;
+    }
+
+    @media(max-width: 450px) {
+      .transaction-card {
+        flex-wrap: wrap;
+      }
+
+      .transaction-right {
+        width: 100%;
+        text-align: left;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
 
 /* ==========================================
    START APPLICATION
 ========================================== */
 
 async function startApp() {
+
   addPremiumStyles();
 
-  if ($("transactionDate")) {
-    $("transactionDate").value = localDate();
+  /* Today's date */
+
+  const dateElement = $("todayDate");
+
+  if (dateElement) {
+    dateElement.textContent = new Intl.DateTimeFormat(
+      "bn-BD",
+      {
+        weekday: "short",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }
+    ).format(new Date());
   }
 
-  if ($("todayDate")) {
-    $("todayDate").textContent = localDate();
+
+  /* Default transaction date */
+
+  const dateInput = $("transactionDate");
+
+  if (dateInput && !dateInput.value) {
+    dateInput.value = localDate();
   }
+
+
+  /* Initial admin state */
+
+  isAdmin = false;
+
+  updateAdminUI();
+
+
+  /* Events */
 
   setupEvents();
 
-  // Start in locked state until server verifies admin session.
-  isAdmin = false;
-  adminStatusChecked = false;
 
-  updateAdminUI();
+  /* Initial data */
+
+  await refreshAdminStatus();
+
+  await loadData();
+
+
+  /* Initial page */
+
   showPage("dashboard");
 
-  try {
-    await refreshAdminStatus();
-    await loadData();
-
-  } catch (error) {
-    console.error("App startup error:", error);
-
-    const dashboard = $("dashboardPage");
-
-    if (dashboard) {
-      const errorBox = element(
-        "div",
-        "api-error",
-        "সার্ভার থেকে তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ ও API সেটআপ পরীক্ষা করুন।"
-      );
-
-      dashboard.prepend(errorBox);
-    }
-
-    message(
-      "অনলাইন সার্ভার থেকে হিসাব লোড করা যায়নি। " +
-      "পেজ Refresh করে আবার চেষ্টা করুন। " +
-      "এই বার্তার কারণে ডেটা মুছে যায়নি।"
-    );
-  }
 }
 
+
+/* ==========================================
+   INITIALIZE
+========================================== */
+
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", startApp);
+  document.addEventListener(
+    "DOMContentLoaded",
+    startApp,
+    { once: true }
+  );
 } else {
   startApp();
 }
