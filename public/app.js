@@ -210,6 +210,103 @@ function sortTransactions(items) {
 
 
 /* ==========================================
+   CINEMATIC NUMBER ANIMATION
+========================================== */
+
+function animateNumber(node, targetValue, formatter) {
+  if (!node) return;
+
+  const target = Number(targetValue) || 0;
+
+  const reducedMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (
+    reducedMotion ||
+    typeof window.requestAnimationFrame !== "function"
+  ) {
+    if (node.__numberAnimationFrame) {
+      cancelAnimationFrame(node.__numberAnimationFrame);
+    }
+
+    node.__numberAnimationFrame = null;
+    node.__numberAnimationCurrent = target;
+    node.__numberAnimationTarget = target;
+
+    node.textContent = formatter(target);
+
+    return;
+  }
+
+  if (node.__numberAnimationFrame) {
+    cancelAnimationFrame(node.__numberAnimationFrame);
+  }
+
+  const previousTarget = Number(
+    node.__numberAnimationTarget
+  );
+
+  const previousCurrent = Number(
+    node.__numberAnimationCurrent
+  );
+
+  let startValue = 0;
+
+  if (Number.isFinite(previousCurrent)) {
+    startValue = previousCurrent;
+  } else if (Number.isFinite(previousTarget)) {
+    startValue = previousTarget;
+  }
+
+  node.__numberAnimationTarget = target;
+
+  const difference = target - startValue;
+
+  if (Math.abs(difference) < 0.001) {
+    node.__numberAnimationCurrent = target;
+    node.textContent = formatter(target);
+    return;
+  }
+
+  const duration = 700;
+  const startTime = performance.now();
+
+  function updateNumber(currentTime) {
+    const elapsed = currentTime - startTime;
+
+    const progress = Math.min(elapsed / duration, 1);
+
+    const easedProgress = 1 - Math.pow(
+      1 - progress,
+      3
+    );
+
+    const currentValue = startValue +
+      difference * easedProgress;
+
+    node.__numberAnimationCurrent = currentValue;
+
+    node.textContent = formatter(
+      progress >= 1 ? target : currentValue
+    );
+
+    if (progress < 1) {
+      node.__numberAnimationFrame =
+        requestAnimationFrame(updateNumber);
+    } else {
+      node.__numberAnimationFrame = null;
+      node.__numberAnimationCurrent = target;
+      node.__numberAnimationTarget = target;
+      node.textContent = formatter(target);
+    }
+  }
+
+  node.__numberAnimationFrame =
+    requestAnimationFrame(updateNumber);
+}
+
+
+/* ==========================================
    API REQUEST SYSTEM
 ========================================== */
 
@@ -1004,27 +1101,35 @@ function createPersonCard(person, compact = false) {
 function renderDashboard() {
   const totals = calculateTotals();
 
-  if ($("totalBalance")) {
-    $("totalBalance").textContent = money(totals.balance);
-  }
+  animateNumber(
+    $("totalBalance"),
+    totals.balance,
+    money
+  );
 
-  if ($("totalDeposit")) {
-    $("totalDeposit").textContent = money(totals.deposit);
-  }
+  animateNumber(
+    $("totalDeposit"),
+    totals.deposit,
+    money
+  );
 
-  if ($("totalWithdraw")) {
-    $("totalWithdraw").textContent = money(totals.withdraw);
-  }
+  animateNumber(
+    $("totalWithdraw"),
+    totals.withdraw,
+    money
+  );
 
-  if ($("totalPeople")) {
-    $("totalPeople").textContent = numberFormat(totals.people);
-  }
+  animateNumber(
+    $("totalPeople"),
+    totals.people,
+    numberFormat
+  );
 
-  if ($("totalTransactions")) {
-    $("totalTransactions").textContent = numberFormat(
-      totals.transactions
-    );
-  }
+  animateNumber(
+    $("totalTransactions"),
+    totals.transactions,
+    numberFormat
+  );
 
   renderRecentTransactions();
   renderRecentPeople();
@@ -1922,6 +2027,13 @@ function addPremiumStyles() {
       .transaction-right {
         width: 100%;
         text-align: left;
+      }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+      .person-card,
+      .transaction-card {
+        animation: none !important;
       }
     }
   `;
